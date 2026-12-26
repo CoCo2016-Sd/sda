@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* רץ בתוך Sd.a */try{if(parent!==window&&parent.sdaReady&&!/^sda-/.test(name))addEventListener("load",()=>parent.sdaReady(document.title))}catch(e){}</script>
+<title>בעיר הזאת</title>
+<meta name="claude:search" content="A Hebrew 3D block-style adventure game with fifty-three small towns sorted into categories (story, fun, puzzle, quick, scary, hard), each with one strange secret rule: laughter makes you taller, surnames are forbidden, you are an invisible guardian angel, jumping floats, everyone freezes at the bell, colours are missing, everybody lies, everybody copies you, the floor turns to lava, your shadow hunts you, the day restarts, or the rule keeps changing. One is a chaptered story about a tiny town on your own carpet. Touch joystick or keyboard, story captions, stars per town.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--ink:#1b1420;--y:#ffe23a;--p:#fffaf0;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#ffd96b;color:var(--ink);font:500 16px/1.45 Rubik,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:700 17px/1.25 Rubik,Arial,sans-serif;border:3px solid var(--ink);border-radius:14px;background:var(--p);color:var(--ink);min-height:48px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:4px solid #5b8cff;outline-offset:2px}
+[hidden]{display:none!important}
+.out{color:#fff;font-weight:900;paint-order:stroke fill;-webkit-text-stroke:7px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#ffd96b;font-weight:700;font-size:20px;z-index:9;padding:20px;text-align:center}
+#home{position:fixed;inset:0;overflow:auto;padding:calc(26px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));touch-action:pan-y}
+#home>div{max-width:940px;margin:auto}
+#home h1{font-size:clamp(58px,17vw,112px);line-height:1;margin:0;text-align:center;-webkit-text-stroke:14px var(--ink)}
+#home .lead{font-size:20px;text-align:center;margin:8px auto 14px;max-width:26em;-webkit-text-stroke:5px var(--ink);font-weight:700}
+#opt{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:20vh}
+#sw{display:flex;gap:8px}#sw button{width:48px;padding:0;border-radius:50%}#sw .on{box-shadow:0 0 0 4px #fff}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}#nav button{color:#fff;font-size:17px;min-height:46px;padding:8px 16px}
+#cards{display:grid;gap:18px}#cards section{background:var(--c);border:3px solid var(--ink);border-radius:22px;padding:14px;color:#fff;scroll-margin-top:12px}#cards h2{margin:0;font-size:34px;font-weight:900;line-height:1.05}#cards p{margin:2px 0 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}.g.story{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{display:grid;padding:0 0 10px;overflow:hidden;text-align:start;position:relative;background:var(--p)!important;align-content:start}
+.card:active{transform:translateY(2px)}
+.card img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-bottom:3px solid var(--ink)}
+.card strong{font-size:23px;font-weight:900;padding:6px 12px 0}.card small{font-size:15px;font-weight:500;padding:0 12px}
+.st svg{width:24px;fill:#0005;stroke:var(--ink);stroke-width:1.6}.st .y{fill:var(--y)}.card .st{position:absolute;top:6px;left:6px;display:flex}.card .st svg{fill:#fff9}.card .st .y{fill:var(--y)}
+#hud{position:fixed;inset:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;display:grid;gap:8px;max-width:900px;margin:auto}
+#hud>div{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+#goal{background:var(--p);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:700;font-size:16px}
+#back{pointer-events:auto;flex:none;padding:6px 14px}#time{font-size:18px;-webkit-text-stroke:5px var(--ink)}
+#hp svg{width:34px;fill:#ff3b5e;stroke:var(--ink);stroke-width:2}
+#chap{position:fixed;inset:17% 0 auto;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;display:grid;gap:8px}#chap.on{opacity:1}#chap b{font-size:26px}#chap span{font-size:clamp(42px,12vw,78px);line-height:1;color:var(--y);-webkit-text-stroke:12px var(--ink)}
+#dlg .tx{font-size:20px;line-height:1.45}
+#notes{font-size:14px;font-weight:700;background:#fffaf0e0;border-radius:12px;justify-self:start;max-width:75vw}#hud>#notes{display:block}#hud>#notes:empty{display:none}#notes>*{display:block;padding:2px 12px}
+#big{position:fixed;inset:24% 0 auto;text-align:center;font-size:clamp(44px,13vw,84px);line-height:1;pointer-events:none;-webkit-text-stroke:12px var(--ink);color:var(--y)}
+#pad{position:fixed;inset:auto 0 0;direction:ltr;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px calc(24px + env(safe-area-inset-bottom));pointer-events:none}
+#pad>*{pointer-events:auto;touch-action:none}
+#joy{width:128px;height:128px;border-radius:50%;background:#fffaf055;border:3px solid #1b142099;display:grid;place-items:center}
+#knob{width:58px;height:58px;border-radius:50%;background:var(--p);border:3px solid var(--ink);pointer-events:none}
+#pad>div:last-child{pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:12px}#pad>div:last-child button{pointer-events:auto;touch-action:none}
+#bJ{width:88px;height:88px;border-radius:50%;padding:0}#bA{background:var(--y);direction:rtl;font-size:19px;min-height:58px;max-width:60vw}
+#cap{position:fixed;inset:0;pointer-events:none;text-align:center}
+#cn{position:absolute;inset:calc(6vh + env(safe-area-inset-top)) 0 auto;font-size:clamp(48px,14vw,92px);line-height:1;-webkit-text-stroke:12px var(--ink);color:var(--y)}
+#w{position:absolute;inset:58% 0 auto;font-size:clamp(46px,13vw,80px);line-height:1;-webkit-text-stroke:12px var(--ink)}
+.pop{animation:pop .14s}@keyframes pop{from{transform:scale(.7)}}
+#ask{position:fixed;inset:0;display:grid;place-items:end center;padding:14px 14px calc(20px + env(safe-area-inset-bottom));background:#1b142059;z-index:4}
+#dlg{background:var(--p);border:4px solid var(--ink);border-radius:22px;padding:20px;width:100%;max-width:460px;display:grid;gap:10px;max-height:86vh;overflow:auto}
+#dlg h2{margin:0;font-size:25px;line-height:1.15;font-weight:900}#dlg p{margin:0}#dlg button{text-align:start;background:#ffeeb0}#dlg .st svg{width:52px}
+#toast{position:fixed;z-index:6;top:35%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:10px 18px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;width:max-content;max-width:86vw;font-size:18px}#toast.on{opacity:1}
+.bub{position:fixed;top:0;left:0;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;max-width:200px;text-align:center;pointer-events:none;font-size:15px;line-height:1.25;width:max-content}
+#veil{--p:0;position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(255,30,90,calc(var(--p)*.8)) 108%)}
+#veil.band::before,#veil.band::after{content:"";position:absolute;inset:0 0 auto;height:11vh;background:linear-gradient(#4b2fa8,#4b2fa899 45%,transparent)}#veil.band::after{inset:auto 0 0;height:9vh;transform:scaleY(-1)}
+#flash{position:fixed;inset:0;background:#fff8d0;opacity:0;pointer-events:none;transition:opacity .5s}#flash.on{opacity:.7;transition:none}
+@media(orientation:landscape) and (max-height:520px){#opt{margin-bottom:20px}#joy{width:112px;height:112px}#ask{place-items:center}#cn{font-size:44px}}
+</style>
+<canvas id="cv"></canvas>
+<div id="bubs"></div>
+<div id="veil"></div>
+<div id="flash"></div>
+<div id="hud" hidden><div><span id="goal"></span><button id="back">יציאה</button></div><div><span id="time" class="out"></span><span id="hp"></span></div><div id="notes"></div></div>
+<div id="big" class="out"></div>
+<div id="chap"></div>
+<div id="toast" role="status"></div>
+<div id="pad" hidden><div id="joy"><div id="knob"></div></div><div><button id="bA" hidden></button><button id="bJ">קפיצה</button></div></div>
+<div id="cap" hidden><div id="cn" class="out"></div><div id="w" class="out"></div></div>
+<div id="home"><div>
+ <h1 class="out">בעיר הזאת</h1>
+ <p class="lead out">53 ערים שנראות רגילות. בכל אחת יש דבר אחד שונה.</p>
+ <div id="opt"><div id="sw" role="group" aria-label="צבע הקפוצ'ון"></div><button id="mu"></button></div>
+ <nav id="nav" aria-label="קטגוריות"></nav>
+ <div id="cards"></div>
+</div></div>
+<div id="ask" hidden><div id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="load">טוען את הערים</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+<script src="story.js"></script>
+<script src="cities2.js"></script>
+<script src="eleven.js"></script>
+<script src="stories2.js"></script>
+<script src="minis.js"></script>
+<script src="cities3.js"></script>
+<script src="tales.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
