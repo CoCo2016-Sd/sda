@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>POTLIAR</title>
+<meta name="claude:search" content="POTLIAR (פוטליאר) is a playable 3D open-world power-adventure RPG in Hebrew. The player picks one of ten elemental powers at an academy, explores eight regions, fights enemies in real time in third person, and beats eight multi-phase bosses, each unlocking a new ability. Colourful stylised fantasy world, keyboard, mouse and touch controls, quests, puzzles, gear, upgrades and saved progress. Action RPG game, משחק הרפתקאות תלת־ממדי.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Suez+One&family=Heebo:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="POTLIAR"></canvas>
+<div id="nums" aria-hidden="true"></div>
+<div id="vig"></div><div id="flash"></div>
+
+<div id="hud" hidden>
+  <div id="vit"><div id="lvl"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle id="xpr" cx="32" cy="32" r="28" pathLength="100"/></svg><b id="lvn">1</b></div>
+    <div id="bars"><div class="nm"><span id="pname"></span><span id="ppow"></span></div><div class="bar hp"><i id="hpg"></i><i id="hpb"></i><u id="shb"></u><span id="hpt"></span></div><div class="bar en"><i id="enb"></i><span id="ent"></span></div><div id="purse"><span id="coins"></span><button id="pot" data-act="potion" aria-label="שיקוי"></button><span id="xpt"></span></div><div id="buffs"></div></div></div>
+  <div id="side"><button id="mini" aria-label="מפה"><canvas id="mm" width="300" height="300"></canvas></button><div id="track"></div></div>
+  <div id="boss" hidden><b id="bn"></b><small id="bt"></small><div class="bar"><i id="bg"></i><i id="bh"></i><em id="bp"></em></div></div>
+  <div id="ret"></div><div id="combo"><b></b><span></span></div>
+  <button id="prompt" hidden data-act="use"></button><div id="hint"></div>
+  <div id="ab"></div>
+  <div id="stick"><i></i></div>
+  <div id="tb"><button data-act="atk" class="big" aria-label="התקפה"></button><button data-act="jump" aria-label="קפיצה"></button><button data-act="dodge" aria-label="התחמקות"></button><button data-act="heavy" aria-label="מכה כבדה"></button><button data-act="lock" aria-label="נעילה"></button></div>
+  <button id="menu" aria-label="תפריט"></button>
+</div>
+<div id="banner"></div><div id="toasts" role="status"></div><div id="qpop"></div><div id="cine"></div>
+<div id="dialog" hidden></div>
+<div id="panel" hidden></div>
+<div id="screen"></div>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
