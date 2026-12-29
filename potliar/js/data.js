@@ -14,13 +14,13 @@ export const POWERS = {
 export const PKEYS = Object.keys(POWERS);
 
 export const REGIONS = {
-  academy: { name: 'אקדמיית הכוחות', x: 0, z: 0, r: 100, lv: 1, c: '#e8c07a', boss: 'golem', sky: [0x2f7fd6, 0xbfe3f5], fog: 0xbfe0ee, desc: 'כאן הכול מתחיל. חצר, מגדלים וזירת אימונים.' },
-  forest: { name: 'היער המסתורי', x: -330, z: 90, r: 170, lv: 3, c: '#4fae5a', boss: 'treant', sky: [0x1f6f8f, 0xa9dcc0], fog: 0x8fc7a8, desc: 'עצי ענק, פטריות זוהרות ולחישות בין הגזעים.' },
+  academy: { name: 'אקדמיית הכוחות', x: 0, z: 0, r: 100, lv: 1, c: '#e8c07a', boss: 'golem', sky: [0x1f74e0, 0xb4e2fa], fog: 0xbfe0ee, desc: 'כאן הכול מתחיל. חצר, מגדלים וזירת אימונים.' },
+  forest: { name: 'היער המסתורי', x: -330, z: 90, r: 170, lv: 3, c: '#4fae5a', boss: 'treant', sky: [0x1f86c0, 0xc0ecd0], fog: 0x9ad4b8, desc: 'עצי ענק, פטריות זוהרות ולחישות בין הגזעים.' },
   desert: { name: 'המדבר העתיק', x: 340, z: 60, r: 180, lv: 6, c: '#e2a95a', boss: 'scorpion', sky: [0x3d8fd0, 0xffdfa6], fog: 0xf2d3a0, desc: 'פירמידות, חול טובעני ואוצרות של מלכים.' },
-  city: { name: 'העיר הנטושה', x: -60, z: 385, r: 150, lv: 9, c: '#8d9aa8', boss: 'mech', sky: [0x5b6f86, 0xc4c9c4], fog: 0xaab4b6, desc: 'בניינים ריקים. המכונות עדיין שומרות על אף אחד.' },
+  city: { name: 'העיר הנטושה', x: -60, z: 385, r: 150, lv: 9, c: '#8d9aa8', boss: 'mech', sky: [0x3f7fbe, 0xd6dccf], fog: 0xb6c4c8, desc: 'בניינים ריקים. המכונות עדיין שומרות על אף אחד.' },
   ice: { name: 'ממלכת הקרח', x: -20, z: -400, r: 180, lv: 12, c: '#a9e4f7', boss: 'queen', sky: [0x24569c, 0xd9f2ff], fog: 0xcfe9f7, desc: 'ארמון קפוא תחת זוהר הקוטב.' },
   caves: { name: 'המערות התת־קרקעיות', x: -380, z: -300, r: 125, lv: 15, c: '#6f63b8', boss: 'spider', sky: [0x2c5a8c, 0xa7b9cc], fog: 0x9aaec0, desc: 'גבישים שרים בחושך, ומשהו מאזין להם.' },
-  volcano: { name: 'הר הגעש', x: 370, z: -360, r: 165, lv: 18, c: '#e0563a', boss: 'dragon', sky: [0x4a1f2c, 0xe08a55], fog: 0x9a5444, desc: 'לבה, אפר ודרקון שלא ישן אלף שנה.' },
+  volcano: { name: 'הר הגעש', x: 370, z: -360, r: 165, lv: 18, c: '#e0563a', boss: 'dragon', sky: [0x6a2c4c, 0xff9a58], fog: 0xb0604c, desc: 'לבה, אפר ודרקון שלא ישן אלף שנה.' },
   cosmic: { name: 'האי הקוסמי', x: 430, z: 455, r: 120, lv: 22, c: '#b678ff', boss: 'potliar', sky: [0x0c0630, 0x6a3f9c], fog: 0x4a2f7a, desc: 'הכבידה חלשה כאן. במרכז האי ממתין פוטליאר.' },
 };
 export const RKEYS = Object.keys(REGIONS);
