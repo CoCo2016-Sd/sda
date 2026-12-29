@@ -162,7 +162,7 @@ function bossAI(dt) {
   for (const a of G.allies) if (a.kind === 'golem' || p.buffs.invis) b.tgt = a; const hid = p.buffs.invis && b.tgt === p; if (b.track && !hid) b.face(k, b.track); if (b.chase && !b.st.root && !hid) { b.face(k, 5); const d = toP(b), l = d.length(); if (l - b.radius > b.chase.range) { b.speed = SPD[b.boss] * b.chase.sp * (1 + b.phase * .1) * slowOf(b); b.pos.addScaledVector(d.normalize(), b.speed * k); } }
   if (!b.noclip && !b.hold) { const dx = b.pos.x - b.arena.x, dz = b.pos.z - b.arena.z, l = Math.hypot(dx, dz), m = b.arena.r - b.radius; if (l > m) { b.pos.x = b.arena.x + dx / l * m; b.pos.z = b.arena.z + dz / l * m; } } if (b.hold) { const y = b.pos.y; b.base(dt); b.pos.y = y; b.model.root.position.y = y; } else b.base(dt);
 }
-export function wakeBoss(b) { b.dormant = false; b.aggro = true; G.boss = b; G.fightHurt = false; G.fightT = G.time; run(brain(b), b); }
+export function wakeBoss(b) { b.dormant = false; b.aggro = true; G.boss = b; G.fightHurt = false; G.fightT = G.time; if (G.touch && !P().target) P().target = b; run(brain(b), b); }
 export function clearFoes(f = () => true) { for (const e of G.enemies) if (f(e)) e.remove(); G.enemies = G.enemies.filter(e => !e.removed); }
 export function stepEnemies(dt) { for (const e of [...G.enemies]) if (!e.removed) e.stepAI(dt); G.enemies = G.enemies.filter(e => !e.removed); }
 export { BRAIN };

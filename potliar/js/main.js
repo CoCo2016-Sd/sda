@@ -31,14 +31,19 @@ async function boot() {
   ren.shadowMap.enabled = G.quality !== 'low'; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; ren.setClearColor(0x1d1323);
   G.scene = new THREE.Scene(); G.scene.fog = new THREE.Fog(0xb9dcea, 80, G.viewFar); G.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .15, 1200); const pts = fx.initParticles(); pts.userData.fx = 1; G.scene.add(pts); fx.initLights(G.scene);
   G.save = newSave('', { skin: 0, hair: 0, style: 1, robe: 0 }); G.save.clock = .06; G.player = new Player();
-  await buildWorld(G.scene, load); load(.95, 'מעירים את השומרים'); await new Promise(r => setTimeout(r, 16)); ui.init(); ui.maps(); initInput(cv, ui); bindProgress(); events(); size(); addEventListener('resize', size); G.region = 'academy'; stepEnv(0, true); setGrassLight(); load(1, '');
-  if (G.quality !== 'low') { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality === 'high' ? 4 : 2 })); rp = new RenderPass(G.scene, G.camera); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, .95); comp.addPass(rp); comp.addPass(bloom); comp.addPass(new OutputPass()); size(); }
+  await buildWorld(G.scene, load); load(.95, 'מעירים את השומרים'); await new Promise(r => setTimeout(r, 16)); ui.init(); ui.maps(); initInput(cv, ui); bindProgress(); events(); size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 350)); G.region = 'academy'; stepEnv(0, true); setGrassLight(); load(1, '');
+  if (G.quality !== 'low' && !(G.touch && q === 'auto')) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality === 'high' ? 4 : 2 })); rp = new RenderPass(G.scene, G.camera); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, .95); comp.addPass(rp); comp.addPass(bloom); comp.addPass(new OutputPass()); size(); }
   title(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writeSave(); if (G.mode === 'play' && !ui.open) ui.show('pause'); } }); addEventListener('pagehide', () => writeSave());
   let last = performance.now(); const loop = n => { raf = requestAnimationFrame(loop); const dt = clamp((n - last) / 1000, 0, .1); last = n; if (G.manual) return; frame(dt); perf(dt); }; raf = requestAnimationFrame(loop); G.ready = 1;
 }
-function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, { low: 1, med: 1.35, high: 1.75 }[G.quality]) * scale; ren.setPixelRatio(pr); ren.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); fx.setPointScale(h * pr); }
+function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, comp ? { low: 1, med: 1.35, high: 1.75 }[G.quality] : G.touch ? 2 : 1.25) * scale; ren.setPixelRatio(pr); ren.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); fx.setPointScale(h * pr); }
 function perf(dt) { // התאמת רזולוציה אוטומטית לקצב
-  if (document.hidden || G.time < 4 || G.settings.quality !== 'auto') return; ftA += dt; if (++ftN < 90) return; const a = ftA / ftN; ftA = ftN = 0; if (a > 1 / 42 && scale > .5) { scale = Math.max(.5, scale * .85); size(); } else if (a < 1 / 57 && scale < 1) { scale = Math.min(1, scale * 1.08); size(); } if (a > 1 / 28 && scale <= .52) { if (bloom?.enabled) bloom.enabled = false; else if (G.viewFar > 200) G.viewFar = 200; } }
+  if (document.hidden || G.time < 4 || G.settings.quality !== 'auto') return; ftA += dt; if (++ftN < 90) return; const a = ftA / ftN; ftA = ftN = 0; const lo = G.touch ? .6 : .5;
+  if (perf.was) { if (a > perf.was * .93) { scale = perf.sc; perf.hold = 8; size(); } perf.was = 0; } // ההקטנה לא עזרה: הקצב מוגבל ממקום אחר, אז מחזירים חדות
+  else if (perf.hold > 0) perf.hold--;
+  else if (a > 1 / 42 && scale > lo) { perf.was = a; perf.sc = scale; scale = Math.max(lo, scale * .8); size(); }
+  else if (a > 1 / 28) { if (bloom?.enabled) bloom.enabled = false; else if (ren.shadowMap.autoUpdate && G.touch) { ren.shadowMap.autoUpdate = false; perf.sh = 1; } else if (G.viewFar > 200) G.viewFar = 200; }
+}
 
 // ---------- פריים ----------
 function sim(dt, raw) {
@@ -53,7 +58,7 @@ export function frame(raw) {
   else { G.time += raw; U.time.value += raw; titleT += raw; fx.stepFx(raw); titleCam(raw); G.player.pos.copy(G.camera.position).setY(0); if (titleHero) { G.player.pos.copy(titleHero.root.position); titleHero.update({ speed: 0, fight: false }, raw); titleHero.root.rotation.y = Math.PI + .35 + Math.sin(titleT * .5) * .15; } if (G.mode !== 'play') { stepEnv(raw); setGrassLight(); } drain(); }
   draw();
 }
-function draw() { if (comp) { bloom.strength = G.mode === 'select' ? .16 : .3; rp.scene = G.scene; rp.camera = G.camera; comp.render(); } else ren.render(G.scene, G.camera); }
+let shF = 0; function draw() { if (perf.sh) ren.shadowMap.needsUpdate = ++shF % 3 === 0; if (comp) { bloom.strength = G.mode === 'select' ? .16 : .3; rp.scene = G.scene; rp.camera = G.camera; comp.render(); } else ren.render(G.scene, G.camera); }
 
 // ---------- פתיחה ----------
 let cam = 0; const SHOTS = [['academy', 62, 26, .1], ['forest', 48, 20, 1.2], ['ice', 75, 32, 2.4], ['volcano', 95, 46, .4], ['cosmic', 80, 34, 3.4], ['desert', 80, 30, 5]];
@@ -78,7 +83,7 @@ export function start(s, quick) {
   }; if (quick) go(); else ui.fade(go);
 }
 G.snapEnv = () => { const p = G.player; p.cam.fy = undefined; p.cam.k = 1; G.shake = 0; p.camera(0); stepEnv(0, true); setGrassLight(); };
-G.openSelect = () => { document.exitPointerLock?.(); const first = !G.save.power; ui.prompt(null); ui.fade(() => openSelect(k => { const p = G.player; if (k) { const ch = k !== G.save.power; G.save.power = k; p.reset(); p.cds = {}; p.build(); p.calc(true); if (ch) p.ult = 0; fx.pillar(p.pos, 1.5, 20, POWERS[k].c, 1.4); fx.ring(p.pos, 7, POWERS[k].c, .9, { wall: 1.6 }); p.play('victory', 1.6); } checkMain(); ui.refresh(); ui.track(); G.snapEnv(); writeSave(); requestLock(); if (k && first) ui.banner('כוח ה' + POWERS[k].name, 'מקש 1 מפעיל את היכולת הראשונה שלך', 3600); }, first)); };
+G.openSelect = () => { document.exitPointerLock?.(); const first = !G.save.power; ui.prompt(null); ui.fade(() => openSelect(k => { const p = G.player; if (k) { const ch = k !== G.save.power; G.save.power = k; p.reset(); p.cds = {}; p.build(); p.calc(true); if (ch) p.ult = 0; fx.pillar(p.pos, 1.5, 20, POWERS[k].c, 1.4); fx.ring(p.pos, 7, POWERS[k].c, .9, { wall: 1.6 }); p.play('victory', 1.6); } checkMain(); ui.refresh(); ui.track(); G.snapEnv(); writeSave(); requestLock(); if (k && first) ui.banner('כוח ה' + POWERS[k].name, G.touch ? 'הכפתור עם הסמל מפעיל את היכולת הראשונה שלך' : 'מקש 1 מפעיל את היכולת הראשונה שלך', 3600); }, first)); };
 function events() {
   on('key', a => { const p = G.player, s = G.save; if (a === 'use') use(); if (a === 'potion') { if (s.potions < 1) { ui.toast('נגמרו השיקויים. פנינה מוכרת באקדמיה'); sfx('deny'); } else if (p.hp >= p.maxHp) ui.toast('החיים כבר מלאים'); else { s.potions--; p.heal(p.maxHp * .45); sfx('heal'); fx.burst(p.mid(), 26, [0xff7b9b, 0xffffff], { speed: 3, up: 3, shape: 'spark' }); fx.ring(p.pos, 2.5, 0xff7b9b, .5); } } });
   on('died', () => { ui.prompt(null); G.combat = 0; run((function* () { yield 1.5; ui.death(respawn); })(), { removed: false }); });
