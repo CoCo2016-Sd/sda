@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ASTRAL ZERO</title>
+<meta name="claude:search" content="ASTRAL ZERO, a playable 3D anime-style open-world action RPG in Hebrew. You wake without memory, awaken one of six astral powers, explore a city, forest, desert, ruined kingdom and caves, fight with combos, dodges, parries and ultimates, beat giant bosses, level up and evolve. Cel-shaded, painted skies, keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hide" hidden>
+  <div id="nums"></div>
+  <div id="marker"><i></i><span></span></div><div id="lock"></div>
+  <div id="vitals">
+    <div id="emblem">?</div>
+    <div class="bars">
+      <p><b id="pname"></b><span>רמה <b id="lvl"></b></span><span>דרגה <b id="rank"></b></span></p>
+      <div class="bar hp"><i id="hpl"></i><i id="hp"></i><span id="hpt" dir="ltr"></span></div>
+      <div class="bar en"><i id="en"></i></div>
+      <div class="bar xp"><i id="xpb"></i></div>
+      <p class="sm"><span id="flask">שיקוי <kbd>X</kbd> <b></b></span><span>רסיסים <b id="shards"></b></span><em id="xpn"></em></p>
+    </div>
+  </div>
+  <div id="abils"></div><div id="abname"></div>
+  <div id="mm"><canvas id="minimap"></canvas></div>
+  <button id="mbtn" aria-label="תפריט">תפריט</button>
+  <div id="quest"></div>
+  <div id="combo"><b>0</b><span></span></div>
+  <div id="boss" hidden><p><b id="bname"></b><span id="btitle"></span></p><div class="bar"><i id="bhp"></i></div><div class="bar po"><i id="bpo"></i></div></div>
+  <div id="race" hidden></div>
+  <div id="prompt"></div><div id="bubble" hidden></div><div id="loots"></div>
+</div>
+<div id="quick"></div><div id="toasts"></div><div id="hint"></div><div id="region"></div><div id="sub"></div>
+<div id="qte" hidden><b>להקיש מהר!</b><div class="bar"><i></i></div></div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-a="attack" class="b0">מכה</button><button data-a="jump" class="b1">קפיצה</button><button data-a="dash" class="b2">זינוק</button><button data-a="block" class="b3">חסימה</button><button data-a="heavy" class="b4">כבדה</button>
+  <button data-a="ab0" class="a0" hidden></button><button data-a="ab1" class="a1" hidden></button><button data-a="ab2" class="a2" hidden></button><button data-a="ult" class="a3" hidden></button>
+  <button data-a="use" class="u0">פעולה</button><button data-a="lock" class="u1">נעילה</button><button data-a="heal" class="u2">שיקוי</button>
+</div>
+
+<div id="dialog" hidden><header><b id="dname"></b><span id="drole"></span></header><p id="dtext"></p><div id="dopts"></div></div>
+<div id="menu" hidden><nav id="tabs"></nav><div id="page"></div></div>
+
+<div id="title" hidden>
+  <h1 dir="ltr"><span>ASTRAL</span><span>ZERO</span></h1>
+  <p dir="ltr">Your power is unknown. Your destiny is unwritten.</p>
+  <button id="cont">להמשיך<span></span></button><button id="new">משחק חדש</button>
+</div>
+<div id="create" hidden></div>
+<div id="fade"></div>
+<div id="loading"><h1 dir="ltr">ASTRAL ZERO</h1><p id="loadt">מעיר את העולם</p><div class="bar"><i id="loadb"></i></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
