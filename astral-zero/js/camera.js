@@ -19,7 +19,7 @@ export function updateCam(dt, rdt) {
   if (C.cine) {
     const c = C.cine, s = c.shots[c.i]; c.t += rdt; const k = clamp(c.t / s.t), e = s.lin ? k : k * k * (3 - 2 * k); cam.position.set(...s.p(e)); cam.position.addScaledVector(shake.v, .6); const g = T.groundAt(cam.position.x, cam.position.z, cam.position.y) + .25; if (cam.position.y < g && !s.free) cam.position.y = g; cam.lookAt(...s.l(e)); if (s.roll) cam.rotateZ(s.roll * (1 - e * .5)); C.fov = lerp(...(s.fov || [46, 46]), e); cam.fov = C.fov; cam.updateProjectionMatrix(); if (c.t >= s.t && !s.wait?.()) nextShot(); I.lx = I.ly = 0; return;
   }
-  const sens = (G.settings?.sens ?? 1) * .0026; C.yaw -= I.lx * sens; C.pitch = clamp(C.pitch + I.ly * sens * (G.settings?.inv ? -1 : 1), -.55, 1.25); I.lx = I.ly = 0;
+  const sens = (G.settings?.sens ?? 1) * .0026; C.yaw -= I.lx * sens; C.pitch = clamp(C.pitch + I.ly * sens * (G.settings?.inv ? -1 : 1), -.55, 1.25); I.lx = I.ly = 0; if (I.touch && !P.lock && P.speed > 3 && performance.now() - (I.lookT || 0) > 900) C.yaw -= I.x * rdt * .95;
   const L = P.lock; let dw = G.zoom || 6.6, hy = 1.5;
   if (L && !L.dead) { const dx = L.pos.x - P.pos.x, dz = L.pos.z - P.pos.z, d = Math.hypot(dx, dz); C.yaw = dampAng(C.yaw, Math.atan2(-dx, -dz), 5, rdt); C.pitch = damp(C.pitch, clamp(.2 - (L.h || 2) * .012 + .5 / (d + 1), .02, .5), 2.5, rdt); }
   if (G.boss) { dw += clamp(G.boss.h * .75, 1, 6); hy += clamp(G.boss.h * .12, 0, .9); } if (P.state === 'glide') dw += 1.5; dw += clamp(P.speed - 9, 0, 6) * .18;
