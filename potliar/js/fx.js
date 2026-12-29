@@ -41,12 +41,12 @@ export const setPointScale = h => { points.material.uniforms.uS.value = h; };
 
 /** o: life,size,end,shape,grav,drag,norm(1=רגיל 0=אדיטיבי),alpha */
 export function part(x, y, z, vx, vy, vz, color, o = {}) {
-  if (S.length >= (G.quality === 'low' ? 1400 : MAX)) return;
+  if (S.length >= (G.quality === 'low' ? 900 : G.lite ? 1300 : MAX)) return;
   _c.set(color); const k = o.norm ? 1 : 1.35;
   S.push({ x, y, z, vx, vy, vz, r: _c.r * k, g: _c.g * k, b: _c.b * k, t: 0, life: o.life || .7, size: o.size || .4, end: o.end ?? 0, shape: SHAPE[o.shape] || 0, grav: o.grav || 0, drag: o.drag ?? 1.5, norm: o.norm || 0, alpha: o.alpha ?? 1 });
 }
 export function burst(p, n, color, o = {}) {
-  if (G.quality === 'low') n = Math.ceil(n * .5);
+  if (G.lite || G.quality === 'low') n = Math.ceil(n * (G.quality === 'low' ? .5 : .65));
   const sp = o.speed || 5, r = o.r || 0, cs = Array.isArray(color) ? color : [color];
   for (let i = 0; i < n; i++) {
     const a = rand(TAU), u = o.flat ? rand(-.1, .15) : rand(-.5, 1), q = Math.sqrt(1 - Math.min(1, u * u)), s = sp * rand(.35, 1);
@@ -190,8 +190,8 @@ export function tele(kind, p, o, time) { // kind: circle{r} | cone{r,half,yaw} |
 
 // ---------- אורות ----------
 const lights = [];
-export function initLights(scene) { const n = G.quality === 'low' ? 1 : 3; for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffffff, 0, 22, 1.6); scene.add(l); lights.push({ l, t: 0, life: 1, i: 0 }); } }
-export function light(p, color, intensity = 25, life = .3) { if (!lights.length) return; let b = lights[0]; for (const x of lights) if (x.life - x.t < b.life - b.t) b = x; b.l.position.set(p.x, p.y + 1.2, p.z); b.l.color.set(color); b.i = intensity * 2; b.t = 0; b.life = life; }
+export function initLights(scene) { const n = G.lite ? 0 : G.quality === 'low' ? 1 : 3; for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffffff, 0, 22, 1.6); scene.add(l); lights.push({ l, t: 0, life: 1, i: 0 }); } }
+export function light(p, color, intensity = 25, life = .3) { if (!lights.length) { G.flash = { p: v3(p.x, p.y + 2.6, p.z), c: color, i: intensity * .8, t: 0, life }; return; } let b = lights[0]; for (const x of lights) if (x.life - x.t < b.life - b.t) b = x; b.l.position.set(p.x, p.y + 1.2, p.z); b.l.color.set(color); b.i = intensity * 2; b.t = 0; b.life = life; }
 
 export function explode(p, r, colors, o = {}) {
   const c = Array.isArray(colors) ? colors : [colors];
@@ -200,6 +200,8 @@ export function explode(p, r, colors, o = {}) {
   if (o.smoke) burst(p, 8, o.smoke, { speed: r * 1.2, life: 1.1, size: r * .5, end: 1.8, shape: 'smoke', norm: 1, alpha: .5, up: 1.5 });
   light(p, c[0], 14 + r * 6, .35);
 }
+/** עותק אחד מכל חומר שנשאר בזיכרון, כדי שהקרב הראשון לא ייתקע על הידור */
+export function warm() { const g = new THREE.Group(), mt = makeMat({ std: 1, rough: .25 }); for (const m of [energy('flat', 0xffffff), new THREE.MeshBasicMaterial({ color: 0x05000c }), new THREE.MeshLambertMaterial({ color: 0x888888 })]) g.add(new THREE.Mesh(gOct, m)); for (const c of [0, 1]) { const m = new THREE.Mesh(gSpike, mt); m.castShadow = true; m.receiveShadow = !!c; g.add(m); } return g; }
 export { gSphere, gCyl, gDisc, gOct, gIco, gSpike, gRock, gArc };
 
 export function stepFx(dt) {

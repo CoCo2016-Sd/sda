@@ -5,9 +5,10 @@ import { KIT, UNLOCKS } from './abilities.js';
 import { sfx } from './audio.js';
 
 const KEY = 'potliar-save-1', SKEY = 'potliar-settings-1';
-export const newSave = (name, look) => ({ v: 1, name: name || 'תלמיד', look, power: null, lv: 1, xp: 0, coins: 40, pts: 0, attr: { pow: 0, hp: 0, en: 0 }, ab: { start: 1, atk: 1, def: 1, spec: 1, ult: 1 }, bosses: [], potions: 3, gear: ['g0'], eq: { gloves: 'g0' }, flags: {}, train: {}, main: 0, side: {}, chests: {}, lore: {}, puz: {}, regions: {}, ways: { academy: 1 }, items: {}, ach: {}, stats: { kills: 0 }, kb: {}, pos: null, clock: .12, time: 0, ult: 0 });
+const AB = () => ({ start: 1, atk: 1, def: 1, spec: 1, ult: 1, sig: 1, ext: 1 });
+export const newSave = (name, look) => ({ v: 1, name: name || 'תלמיד', look, power: null, lv: 1, xp: 0, coins: 40, pts: 0, attr: { pow: 0, hp: 0, en: 0 }, ab: AB(), bosses: [], potions: 3, gear: ['g0'], eq: { gloves: 'g0' }, flags: {}, train: {}, main: 0, side: {}, chests: {}, lore: {}, puz: {}, regions: {}, ways: { academy: 1 }, items: {}, ach: {}, stats: { kills: 0 }, kb: {}, pos: null, clock: .12, time: 0, ult: 0 });
 let mem = null; // גיבוי אם האחסון חסום
-export function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 1) return { ...newSave(), ...s }; } catch { } return mem && JSON.parse(mem); }
+export function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.v === 1) return { ...newSave(), ...s, ab: { ...AB(), ...s.ab } }; } catch { } return mem && JSON.parse(mem); }
 export function writeSave() { if (G.noSave) return false; const s = G.save, p = G.player; if (!s || !p || G.mode !== 'play') return; if (!p.dead) { s.hp = p.hp; s.ult = p.ult; if (!p.air && !(G.boss && !G.boss.dead)) s.pos = [p.pos.x, p.pos.y, p.pos.z]; } mem = JSON.stringify(s); try { localStorage.setItem(KEY, mem); return true; } catch { return false; } }
 export const wipeSave = () => { mem = null; try { localStorage.removeItem(KEY); } catch { } };
 export function loadSettings() { const d = { quality: 'auto', sens: 1, music: .5, sfx: .7, shake: 1, invert: false }; try { return { ...d, ...JSON.parse(localStorage.getItem(SKEY)) }; } catch { return d; } }

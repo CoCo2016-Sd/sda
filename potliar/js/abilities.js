@@ -8,15 +8,15 @@ import { POWERS } from './data.js';
 import { heroModel, foeModel, bossModel, jn } from './models.js';
 import { Geo, makeMat } from './geo.js';
 
-const at = (p, d, k) => v3(p.x + d.x * k, p.y, p.z + d.z * k);
-const gnd = (x, z, y) => v3(x, groundAt(x, z, (y ?? G.player.pos.y) + 3), z);
-const side = d => v3(d.z, 0, -d.x);
-const area = (c, p, r, m, o = {}) => { const l = enemiesIn(p, r); for (const e of l) damage(e, c.dmg(m), { pw: c.pw, src: 'ability', from: p, ...o }); return l; };
-const hit = (c, e, m, o = {}) => damage(e, c.dmg(m), { pw: c.pw, src: 'ability', from: c.p.pos, ...o });
-const swirl = (p, r, col, n = 3) => { for (let i = 0; i < n; i++) { const a = rand(TAU); fx.part(p.x + Math.cos(a) * r, p.y + rand(2), p.z + Math.sin(a) * r, -Math.sin(a) * 6, 1.5, Math.cos(a) * 6, col, { life: .6, size: .4 }); } };
+export const at = (p, d, k) => v3(p.x + d.x * k, p.y, p.z + d.z * k);
+export const gnd = (x, z, y) => v3(x, groundAt(x, z, (y ?? G.player.pos.y) + 3), z);
+export const side = d => v3(d.z, 0, -d.x);
+export const area = (c, p, r, m, o = {}) => { const l = enemiesIn(p, r); for (const e of l) damage(e, c.dmg(m), { pw: c.pw, src: 'ability', from: p, ...o }); return l; };
+export const hit = (c, e, m, o = {}) => damage(e, c.dmg(m), { pw: c.pw, src: 'ability', from: c.p.pos, ...o });
+export const swirl = (p, r, col, n = 3) => { for (let i = 0; i < n; i++) { const a = rand(TAU); fx.part(p.x + Math.cos(a) * r, p.y + rand(2), p.z + Math.sin(a) * r, -Math.sin(a) * 6, 1.5, Math.cos(a) * 6, col, { life: .6, size: .4 }); } };
 
 /** n=שם d=תיאור i=סמל cd=טעינה en=אנרגיה clip=אנימציה wind=זמן עד שחרור dur=אורך אנימציה */
-const A = (n, d, i, cd, en, clip, wind, dur, cast, x = {}) => ({ n, d, i, cd, en, clip, wind, dur, cast, ...x });
+export const A = (n, d, i, cd, en, clip, wind, dur, cast, x = {}) => ({ n, d, i, cd, en, clip, wind, dur, cast, ...x });
 
 export const KIT = {
   fire: {
@@ -110,7 +110,7 @@ export const KIT = {
     pas: ['אופק האירועים', 'כל אויב שמובס מקצר את זמן הטעינה של כל היכולות בשנייה.'], evo: ['מטר כוכבים', 'שישה כוכבים נופלים במקום שלושה.'], awk: ['מפץ שני', 'סופרנובה רחבה וחזקה יותר ונטענת מהר יותר.'],
   },
 };
-export const SLOT_KEYS = ['start', 'atk', 'def', 'spec', 'ult'];
-export const SLOT_INFO = { start: ['יכולת פתיחה', 'זמינה מההתחלה'], atk: ['יכולת התקפה', 'נפתחת אחרי הבוס הראשון'], def: ['יכולת הגנה', 'נפתחת אחרי הבוס השני'], spec: ['יכולת מיוחדת', 'נפתחת אחרי הבוס השלישי'], ult: ['יכולת אולטימטיבית', 'נפתחת אחרי הבוס הרביעי'], pas: ['תכונה פסיבית', 'נפתחת אחרי הבוס החמישי'], evo: ['התפתחות יכולת הפתיחה', 'נפתחת אחרי הבוס השישי'], awk: ['התעוררות האולטימטיבית', 'נפתחת אחרי הבוס השביעי'] };
+export const SLOT_KEYS = ['start', 'atk', 'def', 'spec', 'ult', 'sig', 'ext'], ORDER = ['sig', 'start', 'atk', 'def', 'spec', 'ext', 'ult'], SLOT_KBD = { start: 1, atk: 2, def: 3, spec: 4, ult: 'X', sig: 'C', ext: 'Z' }, EXT_LV = 5;
+export const SLOT_INFO = { sig: ['יכולת ייחודית', 'נפתחת יחד עם הכוח'], ext: ['יכולת נוספת', 'נפתחת ברמה 5'], start: ['יכולת פתיחה', 'זמינה מההתחלה'], atk: ['יכולת התקפה', 'נפתחת אחרי הבוס הראשון'], def: ['יכולת הגנה', 'נפתחת אחרי הבוס השני'], spec: ['יכולת מיוחדת', 'נפתחת אחרי הבוס השלישי'], ult: ['יכולת אולטימטיבית', 'נפתחת אחרי הבוס הרביעי'], pas: ['תכונה פסיבית', 'נפתחת אחרי הבוס החמישי'], evo: ['התפתחות יכולת הפתיחה', 'נפתחת אחרי הבוס השישי'], awk: ['התעוררות האולטימטיבית', 'נפתחת אחרי הבוס השביעי'] };
 /** מה נפתח אחרי ניצחון מספר n (1..8) */
 export const UNLOCKS = ['atk', 'def', 'spec', 'ult', 'pas', 'evo', 'awk', 'crown'];

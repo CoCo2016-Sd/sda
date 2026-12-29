@@ -181,3 +181,11 @@ body:has(#panel:not([hidden])) :is(#hud,#nums,#banner){visibility:hidden}
 input::placeholder{color:#c6d6ff;opacity:1}
 @media(orientation:landscape) and (max-height:520px){#panel .hp2 p{display:none}.create{width:min(calc(430px + var(--sr)),62%)}}
 #panel nav b,#panel nav button{text-shadow:0 1px 3px #0d1b4c,0 0 8px #0d1b4caa}#panel nav button{opacity:1}#panel[data-n=home] nav{background:linear-gradient(#0d1b4cd9,#0d1b4c99 70%,#0d1b4c00);padding-bottom:10px}
+
+/* יכולת ייחודית ויכולת נוספת */
+#ab .sig{order:-1}#ab .ext{order:3}#ab .ult{order:4}#ab .sig button{box-shadow:0 0 0 3px var(--gold),0 4px 12px #0d1b4c88}#ab .sig button::before{background:linear-gradient(160deg,var(--gold),color-mix(in srgb,var(--pw) 75%,#0d1b4c) 75%)}
+.touch #ab .w:nth-child(6){right:232px;bottom:14px}.touch #ab .w:nth-child(7){right:222px;bottom:74px}
+.sel .sg{background:linear-gradient(270deg,#ffe11f33,#ffe11f00);border-radius:10px}.sel .sg h3::after{content:"ייחודית";font-size:12px;background:var(--gold);color:var(--ink);border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:middle}.sel .list .sg p{display:block!important;font-size:13px;line-height:1.3}
+.abs{gap:5px}.abs span{flex:1 1 0;width:auto!important;max-width:50px}
+@media(orientation:portrait){.touch #ab .w:nth-child(6){right:14px;bottom:238px}.touch #ab .w:nth-child(7){right:80px;bottom:226px}}
+@media(max-height:480px) and (orientation:landscape){.touch .sel .list,.sel .list{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;width:330px;align-content:start;overflow:auto;max-height:calc(100% - 122px - var(--st,0px) - var(--sb,0px))}.sel .list .row{border:0;padding:1px 0;min-width:0}.sel .list .sg{grid-column:1/-1;padding:4px 6px}.sel .list .row h3{font-size:13px;line-height:1.15}.sel .list .sg h3{font-size:16px}.sel .list .sg p{font-size:12px;line-height:1.25}}

@@ -17,6 +17,9 @@ import { icon } from './icons.js';
 import { openSelect, stepSelect } from './select.js';
 import { stepProjs, stepZones, stepAllies, disposeModel, clearCombat } from './combat.js';
 import { stepEnemies } from './enemies.js';
+import { liteMats } from './geo.js';
+import './signature.js';
+import { KIT, EXT_LV } from './abilities.js';
 import { lobby } from './lobby.js';
 import { X, initExplore, step as stepExplore, use, teleport, resetAll } from './explore.js';
 import { newSave, wipeSave, loadSave, writeSave, loadSettings, bindProgress, checkMain, mainStep } from './progress.js';
@@ -28,22 +31,23 @@ const load = (t, m) => { const b = scr.querySelector('#load i'); if (b) { b.styl
 async function boot() {
   scr.innerHTML = '<div id="load"><h1>POTLIAR</h1><div class="bar"><i></i></div><p>מתחילים</p></div>'; G.settings = loadSettings(); G.ui = ui; if (matchMedia('(pointer:coarse)').matches) { G.touch = true; document.body.classList.add('touch'); }
   try { ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { scr.innerHTML = '<div id="load"><h1>POTLIAR</h1><p>הדפדפן הזה לא מצליח להפעיל גרפיקה תלת־ממדית. כדאי לנסות בכרום, אדג׳ או ספארי מעודכנים, ולוודא שהאצת חומרה פעילה.</p></div>'; return; }
-  const q = qs.get('q') || G.settings.quality, gl = ren.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''; G.quality = q !== 'auto' ? q : /swiftshader|llvmpipe|software/i.test(gpu) ? 'low' : G.touch || /intel.*(hd|uhd)/i.test(gpu) ? 'med' : 'high'; G.viewFar = { low: 250, med: 340, high: 440 }[G.quality];
+  const q = qs.get('q') || G.settings.quality, gl = ren.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''; if (q === 'phone') { G.touch = true; document.body.classList.add('touch'); } G.quality = q === 'phone' ? 'med' : q !== 'auto' ? q : /swiftshader|llvmpipe|software/i.test(gpu) ? 'low' : G.touch || /intel.*(hd|uhd)/i.test(gpu) ? 'med' : 'high'; G.lite = G.touch && G.quality !== 'high'; if (G.lite) liteMats(); G.viewFar = G.lite ? { low: 200, med: 260 }[G.quality] : { low: 250, med: 340, high: 440 }[G.quality];
   ren.shadowMap.enabled = G.quality !== 'low'; ren.shadowMap.type = THREE.PCFShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = 1; ren.setClearColor(0x1d1323);
   G.scene = new THREE.Scene(); G.scene.fog = new THREE.Fog(0xb9dcea, 80, G.viewFar); G.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .15, 1200); const pts = fx.initParticles(); pts.userData.fx = 1; G.scene.add(pts); fx.initLights(G.scene);
   G.save = newSave('', { skin: 0, hair: 0, style: 1, robe: 0 }); G.save.clock = .06; G.player = new Player();
   await buildWorld(G.scene, load); load(.95, 'מעירים את השומרים'); await new Promise(r => setTimeout(r, 16)); ui.init(); ui.maps(); initInput(cv, ui); bindProgress(); events(); size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 350)); G.region = 'academy'; stepEnv(0, true); setGrassLight(); load(1, '');
-  if (G.quality !== 'low' && !(G.touch && q === 'auto')) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality === 'high' ? 4 : 2 })); rp = new RenderPass(G.scene, G.camera); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, .95); comp.addPass(rp); comp.addPass(bloom); comp.addPass(new OutputPass()); size(); }
+  load(1, 'מחממים את הכוחות'); await new Promise(r => setTimeout(r, 16)); { const w = fx.warm(); G.warm = w; ren.compile(w, G.camera, G.scene); ren.compile(G.scene, G.camera); }
+  if (G.quality !== 'low' && !G.lite) { comp = new EffectComposer(ren, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.quality === 'high' ? 4 : 2 })); rp = new RenderPass(G.scene, G.camera); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .5, .95); comp.addPass(rp); comp.addPass(bloom); comp.addPass(new OutputPass()); size(); }
   title(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writeSave(); if (G.mode === 'play' && !ui.open) ui.show('home'); } }); addEventListener('pagehide', () => writeSave());
   let last = performance.now(); const loop = n => { raf = requestAnimationFrame(loop); const dt = clamp((n - last) / 1000, 0, .1); last = n; if (G.manual) return; frame(dt); perf(dt); }; raf = requestAnimationFrame(loop); G.ready = 1;
 }
-function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, comp ? { low: 1, med: 1.35, high: 1.75 }[G.quality] : G.touch ? 2 : 1.25) * scale; ren.setPixelRatio(pr); ren.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); fx.setPointScale(h * pr); }
-function perf(dt) { // התאמת רזולוציה אוטומטית לקצב
-  if (document.hidden || G.time < 4 || G.settings.quality !== 'auto') return; ftA += dt; if (++ftN < 90) return; const a = ftA / ftN; ftA = ftN = 0; const lo = G.touch ? .6 : .5;
-  if (perf.was) { if (a > perf.was * .93) { scale = perf.sc; perf.hold = 8; size(); } perf.was = 0; } // ההקטנה לא עזרה: הקצב מוגבל ממקום אחר, אז מחזירים חדות
-  else if (perf.hold > 0) perf.hold--;
-  else if (a > 1 / 42 && scale > lo) { perf.was = a; perf.sc = scale; scale = Math.max(lo, scale * .8); size(); }
-  else if (a > 1 / 28) { if (bloom?.enabled) bloom.enabled = false; else if (ren.shadowMap.autoUpdate && G.touch) { ren.shadowMap.autoUpdate = false; perf.sh = 1; } else if (G.viewFar > 200) G.viewFar = 200; }
+function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, comp ? { low: 1, med: 1.35, high: 1.75 }[G.quality] : G.lite ? G.quality === 'low' ? 1.2 : 1.6 : 1.25) * scale; ren.setPixelRatio(pr); ren.setSize(w, h, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); fx.setPointScale(h * pr); }
+function perf(dt) { // התאמה אוטומטית לקצב: קודם רזולוציה, אחר כך פירוט
+  if (document.hidden || G.time < 3 || G.settings.quality !== 'auto' || dt > .09) return; ftA += dt; if (++ftN < 60) return; const a = ftA / ftN; ftA = ftN = 0; const lo = G.lite ? .62 : .5;
+  if (perf.was) { if (a > perf.was * .95) { scale = perf.sc; perf.hold = 10; size(); } perf.was = 0; } // ההקטנה לא עזרה: הקצב מוגבל ממקום אחר, אז מחזירים חדות
+  else if (a > 1 / 50 && scale > lo && !(perf.hold > 0)) { perf.was = a; perf.sc = scale; scale = Math.max(lo, scale * .84); size(); }
+  else if (a > 1 / 45) { perf.n = (perf.n || 0) + 1; if (perf.n === 1 && bloom?.enabled) bloom.enabled = false; else if (perf.n <= 2 && W.grass) W.grass.geometry.instanceCount = W.grass.geometry.instanceCount >> 1; else if (perf.n === 3) perf.sh = 4; else if (perf.n === 4) G.viewFar = Math.min(G.viewFar, 190); }
+  if (perf.hold > 0) perf.hold--;
 }
 
 // ---------- פריים ----------
@@ -51,15 +55,18 @@ function sim(dt, raw) {
   G.dt = dt; G.time += dt; U.time.value += dt; const s = G.save; if (ui.open !== 'dialog') { s.clock = (s.clock + dt / 780) % 1; s.time += dt; } if (G.combat > 0) G.combat -= dt; G.darken = damp(G.darken || 0, G.darkenT || 0, 2.5, dt); const talk = ui.open === 'dialog';
   stepTasks(dt); G.player.update(dt); if (!talk) { stepEnemies(dt); stepProjs(dt); stepZones(dt); stepAllies(dt); } stepExplore(dt); fx.stepFx(dt);
 }
+let tT = 0; function tell(dt) { // הודעה חד־פעמית על יכולת שנפתחה
+  tT += dt; if (tT < 5) return; tT = 0; const s = G.save, K = KIT[s.power]; if (!K || ui.open || ui.cine || G.combat > 0) return; const id = !s.flags['sig' + s.power] ? 'sig' : s.lv >= EXT_LV && !s.flags['ext' + s.power] ? 'ext' : null; if (!id) return; s.flags[id + s.power] = 1; ui.refresh(); ui.quest(K[id].n, (id === 'sig' ? 'היכולת הייחודית שלך. ' : 'יכולת חדשה. ') + K[id].d); sfx('unlock');
+}
 export function frame(raw) {
   pollInput(); let dt = raw; if (G.hitstop > 0) { G.hitstop -= raw; dt *= .06; } if (G.slow > 0) { G.slow -= raw; dt *= .35; }
   if (G.mode === 'play') {
-    const paused = ui.open && ui.open !== 'dialog' && ui.open !== 'lock'; if (paused) dt = 0; if (dt > 0) { const n = dt > .034 ? Math.ceil(dt / .034) : 1; for (let i = 0; i < n; i++) sim(dt / n); } else drain(); if (G.view) { U.time.value += raw; lobby.step(raw); ui.step(0); } else if (G.mode === 'play') { G.player.camera(raw); stepEnv(raw); setGrassLight(); ui.step(dt); } saveT += dt; if (saveT > 15 && !(G.combat > 0)) { saveT = 0; writeSave(); }
+    const paused = ui.open && ui.open !== 'dialog' && ui.open !== 'lock'; if (paused) dt = 0; if (dt > 0) { const n = dt > .034 ? Math.ceil(dt / .034) : 1; for (let i = 0; i < n; i++) sim(dt / n); } else drain(); if (G.view) { U.time.value += raw; lobby.step(raw); ui.step(0); } else if (G.mode === 'play') { G.player.camera(raw); stepEnv(raw); setGrassLight(); ui.step(dt); } tell(dt); saveT += dt; if (saveT > 15 && !(G.combat > 0)) { saveT = 0; writeSave(); }
   } else if (G.mode === 'select') { G.time += dt; stepTasks(dt); fx.stepFx(dt); stepSelect(dt); drain(); }
   else { G.time += raw; U.time.value += raw; titleT += raw; if (G.view) { lobby.step(raw); if (attract && (attract -= raw) <= 0) { attract = 3.6; const k = PKEYS[++atI % 10]; ui.power(k); lobby.set({ skin: atI % 4, hair: atI * 5 % 6, style: atI % 4, robe: atI * 3 % 4 }, k); } } else { fx.stepFx(raw); titleCam(raw); G.player.pos.copy(G.camera.position).setY(0); stepEnv(raw); setGrassLight(); } drain(); }
   draw();
 }
-let atI = 0; const V = () => G.view || G; let shF = 0; function draw() { if (perf.sh) ren.shadowMap.needsUpdate = ++shF % 3 === 0; if (comp) { bloom.strength = G.mode === 'select' ? .16 : .3; rp.scene = V().scene; rp.camera = V().camera; comp.render(); } else ren.render(V().scene, V().camera); }
+let atI = 0; const V = () => G.view || G; let shF = -1, shS = null; function draw() { if (G.lite || perf.sh) { ren.shadowMap.autoUpdate = false; if (V().scene !== shS) { shS = V().scene; shF = -1; } ren.shadowMap.needsUpdate = ++shF < 2 || shF % (perf.sh || 2) === 0; } if (comp) { bloom.strength = G.mode === 'select' ? .16 : .3; rp.scene = V().scene; rp.camera = V().camera; comp.render(); } else ren.render(V().scene, V().camera); }
 
 // ---------- פתיחה ----------
 let cam = 0; const SHOTS = [['academy', 62, 26, .1], ['forest', 48, 20, 1.2], ['ice', 75, 32, 2.4], ['volcano', 95, 46, .4], ['cosmic', 80, 34, 3.4], ['desert', 80, 30, 5]];
@@ -83,11 +90,11 @@ function story(s) { G.mode = 'story'; G.view = null; titleT = 0; cam = -1; const
 
 export function start(s, quick) { lobby.close(); attract = 0;
   const go = () => {
-    scr.innerHTML = ''; G.save = s; const p = G.player; G.mode = 'play'; p.build(); p.calc(true); p.hp = Math.min(p.maxHp, s.hp || p.maxHp); p.ult = s.ult || 0; const q = s.pos || [0, 14, 24]; p.pos.set(q[0], groundAt(q[0], q[2], q[1] + 3), q[2]); if (!s.pos) { p.yaw = Math.PI; p.cam.yaw = Math.PI; } else p.cam.yaw = p.yaw = yawOf(v3(-q[0], 0, -q[2])); G.region = null; initExplore(); checkMain(); $('hud').hidden = false; ui.refresh(); ui.track(); stepExplore(0, true); G.snapEnv(); writeSave(); cv.focus?.(); if (!s.pos || s.time < 5) { const m = mainStep(); setTimeout(() => ui.quest(m.n, m.d), 2600); if (!G.touch) setTimeout(() => ui.toast('לחיצה על המשחק נועלת את העכבר. Esc משחרר'), 4200); }
+    scr.innerHTML = ''; G.save = s; const p = G.player; G.mode = 'play'; p.reset(); G.flash = null; p.build(); p.calc(true); p.hp = Math.min(p.maxHp, s.hp || p.maxHp); p.ult = s.ult || 0; const q = s.pos || [0, 14, 24]; p.pos.set(q[0], groundAt(q[0], q[2], q[1] + 3), q[2]); if (!s.pos) { p.yaw = Math.PI; p.cam.yaw = Math.PI; } else p.cam.yaw = p.yaw = yawOf(v3(-q[0], 0, -q[2])); G.region = null; initExplore(); checkMain(); $('hud').hidden = false; ui.refresh(); ui.track(); stepExplore(0, true); G.snapEnv(); writeSave(); cv.focus?.(); if (!s.pos || s.time < 5) { const m = mainStep(); setTimeout(() => ui.quest(m.n, m.d), 2600); if (!G.touch) setTimeout(() => ui.toast('לחיצה על המשחק נועלת את העכבר. Esc משחרר'), 4200); }
   }; if (quick) go(); else ui.fade(go);
 }
 G.snapEnv = () => { const p = G.player; p.cam.fy = undefined; p.cam.k = 1; G.shake = 0; p.camera(0); stepEnv(0, true); setGrassLight(); };
-G.openSelect = () => { document.exitPointerLock?.(); const first = !G.save.power; ui.prompt(null); ui.fade(() => openSelect(k => { const p = G.player; if (k) { const ch = k !== G.save.power; G.save.power = k; p.reset(); p.cds = {}; p.build(); p.calc(true); if (ch) p.ult = 0; fx.pillar(p.pos, 1.5, 20, POWERS[k].c, 1.4); fx.ring(p.pos, 7, POWERS[k].c, .9, { wall: 1.6 }); p.play('victory', 1.6); } checkMain(); ui.refresh(); ui.track(); G.snapEnv(); writeSave(); requestLock(); if (k && first) ui.banner('כוח ה' + POWERS[k].name, G.touch ? 'הכפתור עם הסמל מפעיל את היכולת הראשונה שלך' : 'מקש 1 מפעיל את היכולת הראשונה שלך', 3600); }, first)); };
+G.openSelect = () => { document.exitPointerLock?.(); const first = !G.save.power; ui.prompt(null); ui.fade(() => openSelect(k => { const p = G.player; if (k) { const ch = k !== G.save.power; G.save.power = k; p.reset(); p.cds = {}; p.build(); p.calc(true); if (ch) p.ult = 0; fx.pillar(p.pos, 1.5, 20, POWERS[k].c, 1.4); fx.ring(p.pos, 7, POWERS[k].c, .9, { wall: 1.6 }); p.play('victory', 1.6); } checkMain(); ui.refresh(); ui.track(); G.snapEnv(); writeSave(); requestLock(); if (k && first) ui.banner('כוח ה' + POWERS[k].name, KIT[k].sig.n + (G.touch ? ': הכפתור עם המסגרת הצהובה' : ': מקש C'), 3600); }, first)); };
 function events() {
   on('key', a => { const p = G.player, s = G.save; if (a === 'use') use(); if (a === 'potion') { if (s.potions < 1) { ui.toast('נגמרו השיקויים. פנינה מוכרת באקדמיה'); sfx('deny'); } else if (p.hp >= p.maxHp) ui.toast('החיים כבר מלאים'); else { s.potions--; p.heal(p.maxHp * .45); sfx('heal'); fx.burst(p.mid(), 26, [0xff7b9b, 0xffffff], { speed: 3, up: 3, shape: 'spark' }); fx.ring(p.pos, 2.5, 0xff7b9b, .5); } } });
   on('died', () => { ui.prompt(null); G.combat = 0; run((function* () { yield 1.5; ui.death(respawn); })(), { removed: false }); });

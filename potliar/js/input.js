@@ -1,7 +1,7 @@
 // קלט: מקלדת, עכבר ומגע. לפי מיקום המקש, כך שעובד גם עם מקלדת עברית
 import { G, clamp } from './core.js';
 export const I = { mx: 0, my: 0, lx: 0, ly: 0, atk: false, sprint: false, jump: false, q: [], locked: false };
-const down = {}, KEY = { Space: 'jump', ShiftLeft: 'dodge', ShiftRight: 'dodge', Digit1: 'ab0', Digit2: 'ab1', Digit3: 'ab2', Digit4: 'ab3', KeyQ: 'ab0', KeyE: 'ab1', KeyR: 'ab2', KeyF: 'ab3', Digit5: 'ult', KeyX: 'ult', KeyV: 'heavy', KeyH: 'potion', KeyG: 'use', Enter: 'use', Tab: 'lock' };
+const down = {}, KEY = { Space: 'jump', ShiftLeft: 'dodge', ShiftRight: 'dodge', Digit1: 'ab0', Digit2: 'ab1', Digit3: 'ab2', Digit4: 'ab3', KeyQ: 'ab0', KeyE: 'ab1', KeyR: 'ab2', KeyF: 'ab3', Digit5: 'ult', KeyX: 'ult', KeyC: 'ab5', KeyZ: 'ab6', KeyV: 'heavy', KeyH: 'potion', KeyG: 'use', Enter: 'use', Tab: 'lock' };
 const PANEL = { KeyM: 'map', KeyJ: 'quests', KeyK: 'powers', KeyU: 'upgrades', KeyI: 'gear', KeyO: 'ach' };
 export const press = a => { I.q.push(a); if (I.q.length > 8) I.q.shift(); };
 let cv, dragging = false, lastX = 0, lastY = 0, lockFail = false;

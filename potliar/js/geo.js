@@ -5,6 +5,9 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 // סוג משטח לפי צבע הבסיס: 1 אבן בנויה, 2 קרשים, 3 רעפים, 4 קליפת עץ, 5 עלים, 6 לוחות בטון
 export const KIND = new Map();
 const _v = new THREE.Vector3(), _r = new THREE.Vector3(), _t = new THREE.Vector3();
+/** רמת פירוט: 1 מלא, קטן מזה לעצמים רחוקים */
+export const LOD = { k: 1 };
+const sg_ = (n, m = 4) => LOD.k < 1 ? Math.max(m, Math.round(n * .55)) : n;
 export class Geo {
   constructor() { this.p = []; this.n = []; this.c = []; this.g = []; this.w = []; this.k = []; this.u = []; }
   /** o: {p,r,s,glow,flat,sway,c2 (צבע בקצה העליון)} */
@@ -33,25 +36,26 @@ export class Geo {
   }
   /** גוש עלווה: ליבה כהה וכרטיסי עלים סביבה עם נורמלים כדוריים, כך שהאור נשפך על הגוש כולו */
   leaves(x, y, z, r, c, c2, n = 11, o = {}) {
-    const lo = new THREE.Color(c), hi = new THREE.Color(c2), sy = o.sy ?? 1, sz = o.size ?? 1.12, seed = o.seed ?? (x * 7 + z * 13 + y * 3); this.ico(r * .74, lo.clone().multiplyScalar(.5).getHex(), { c2: lo.getHex(), p: [x, y, z], s: [1, sy, 1], d: 1, soft: 1, sway: o.sway || 0 });
+    const lo = new THREE.Color(c), hi = new THREE.Color(c2), sy = o.sy ?? 1, sz = o.size ?? 1.12, seed = o.seed ?? (x * 7 + z * 13 + y * 3); const far = LOD.k < 1; if (far) n = Math.max(4, Math.round(n * LOD.k)); this.ico(r * (far ? .84 : .74), lo.clone().multiplyScalar(.5).getHex(), { c2: lo.getHex(), p: [x, y, z], s: [1, sy, 1], d: 1, soft: 1, sway: o.sway || 0 });
     for (let i = 0; i < n; i++) {
-      const v = 1 - (i + .5) / n * 1.72, a = i * 2.39996 + seed, h = Math.sqrt(Math.max(0, 1 - v * v)); _v.set(Math.cos(a) * h, v, Math.sin(a) * h); _r.set(Math.sin(a * 1.7 + seed), .3, Math.cos(a * 2.3)).cross(_v).normalize(); _t.crossVectors(_v, _r).normalize(); const tl = .34 * Math.sin(i * 3.1 + seed), w = r * sz * (.86 + .28 * Math.abs(Math.sin(i * 5.3))), q = [], nn = [], cs = [];
+      const v = 1 - (i + .5) / n * 1.72, a = i * 2.39996 + seed, h = Math.sqrt(Math.max(0, 1 - v * v)); _v.set(Math.cos(a) * h, v, Math.sin(a) * h); _r.set(Math.sin(a * 1.7 + seed), .3, Math.cos(a * 2.3)).cross(_v).normalize(); _t.crossVectors(_v, _r).normalize(); const tl = .34 * Math.sin(i * 3.1 + seed), w = r * sz * (far ? 1.32 : 1) * (.86 + .28 * Math.abs(Math.sin(i * 5.3))), q = [], nn = [], cs = [];
       for (const [a1, b1] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const px = _v.x * r * .72 + (_r.x * a1 + _t.x * b1) * w * .62 + _v.x * b1 * tl * r * .5, py = _v.y * r * .72 + (_r.y * a1 + _t.y * b1) * w * .62 + _v.y * b1 * tl * r * .5, pz = _v.z * r * .72 + (_r.z * a1 + _t.z * b1) * w * .62 + _v.z * b1 * tl * r * .5, l = Math.hypot(px, py, pz) || 1; q.push([x + px, y + py * sy, z + pz]); nn.push([px / l, py / l * .8 + .25, pz / l]); _c.copy(lo).lerp(hi, clamp(py / r * .55 + .5)); cs.push([_c.r, _c.g, _c.b]); }
       this.card(q, nn, cs, o.cell || 0, o.sway || 0);
     } return this;
   }
   /** עלים שיוצאים מגזע: מחטים או כפות דקל */
   fan(y, r0, r1, dy, n, w, c, c2, cell, o = {}) {
+    if (LOD.k < 1) { const m = Math.max(4, Math.round(n * .6)); w *= n / m; n = m; }
     const lo = new THREE.Color(c), hi = new THREE.Color(c2), ox = o.x || 0, sg = o.seg || 1; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (o.a || 0) + Math.sin(i * 9) * .12, ca = Math.cos(a), sa = Math.sin(a); for (let s = 0; s < sg; s++) { const pt = k => { const t = k / sg, rr = r0 + (r1 - r0) * t; return [rr, y + (o.up || 0) * Math.sin(t * Math.PI * .8) + dy * t * t ** (sg > 1 ? .6 : 0)]; }, [ra, ya] = pt(s), [rb, yb] = pt(s + 1), q = [[ra, ya, -w], [ra, ya, w], [rb, yb, w], [rb, yb, -w]].map(([rr, yy, ww]) => [ox + ca * rr - sa * ww, yy, sa * rr + ca * ww]), nn = [0, 1, 2, 3].map(() => [ca * .62, .78, sa * .62]), t0 = lo.clone().lerp(hi, s / sg).toArray(), t1 = lo.clone().lerp(hi, (s + 1) / sg).toArray(), n0 = this.u.length; this.card(q, nn, [t0, t0, t1, t1], cell, o.sway || 0); if (sg > 1) for (let k = 0; k < 6; k++) { const j = n0 + k * 2 + 1, v0 = (cell >> 1) * .5; this.u[j] = v0 + .01 + ((this.u[j] - v0 - .01) / .48 + s) / sg * .48; } } } return this;
   }
   box(w, h, d, c, o) { return this.add(new THREE.BoxGeometry(w, h, d), c, o); }
-  cyl(rt, rb, h, c, o = {}) { return this.add(new THREE.CylinderGeometry(rt, rb, h, o.seg || 10, o.hs || 1), c, o); }
-  cone(r, h, c, o = {}) { return this.add(new THREE.ConeGeometry(r, h, o.seg || 8, 1, !!o.open), c, o); }
-  sph(r, c, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg || 14, o.rows || 10), c, o); }
-  cap(r, l, c, o = {}) { return this.add(new THREE.CapsuleGeometry(r, l, 4, o.seg || 10), c, o); }
+  cyl(rt, rb, h, c, o = {}) { return this.add(new THREE.CylinderGeometry(rt, rb, h, sg_(o.seg || 10), o.hs || 1), c, o); }
+  cone(r, h, c, o = {}) { return this.add(new THREE.ConeGeometry(r, h, sg_(o.seg || 8), 1, !!o.open), c, o); }
+  sph(r, c, o = {}) { return this.add(new THREE.SphereGeometry(r, sg_(o.seg || 14), sg_(o.rows || 10, 3)), c, o); }
+  cap(r, l, c, o = {}) { return this.add(new THREE.CapsuleGeometry(r, l, LOD.k < 1 ? 2 : 4, sg_(o.seg || 10)), c, o); }
   ico(r, c, o = {}) { return this.add(new THREE.IcosahedronGeometry(r, o.d || 0), c, { flat: true, soft: (o.d || 0) > 0 ? .62 : 0, ...o }); }
   tor(r, t, c, o = {}) { return this.add(new THREE.TorusGeometry(r, t, 8, o.seg || 24, o.arc || Math.PI * 2), c, o); }
-  lathe(pts, c, o = {}) { return this.add(new THREE.LatheGeometry(pts.map(a => new THREE.Vector2(a[0], a[1])), o.seg || 16), c, o); }
+  lathe(pts, c, o = {}) { return this.add(new THREE.LatheGeometry(pts.map(a => new THREE.Vector2(a[0], a[1])), sg_(o.seg || 16)), c, o); }
   build() {
     const b = new THREE.BufferGeometry(), f = (n, a, k) => b.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
     f('position', this.p, 3); f('normal', this.n, 3); f('color', this.c, 3); f('glow', this.g, 1); f('sway', this.w, 1); f('kind', this.k, 1); f('uv', this.u, 2);
@@ -83,7 +87,7 @@ export function makeMat(o = {}) {
   const m = new M({ vertexColors: true, side: o.double ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.transparent, opacity: o.opacity ?? 1 });
   if (o.std) { m.roughness = o.rough ?? .62; m.metalness = o.metal ?? .08; }
   m.userData.u = { uFlash: { value: 0 }, uTint: { value: new THREE.Color(0xffffff) }, uTintK: { value: 0 }, uRim: { value: o.rim ?? 0 }, uRimC: { value: new THREE.Color(o.rimC ?? 0xffffff) }, uGlowC: { value: new THREE.Color(0xffffff) } };
-  if (prop) m.defines = { PROP: 1 };
+  if (prop) { m.defines = { PROP: 1 }; if (o.far) m.defines.FAR = 1; if (G.lite) m.defines.LITE = 1; }
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u, { uTime: U.time, uGlowK: U.glow, uDet: U.det, uLeaf: U.leaf });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -119,13 +123,23 @@ float bev(vec2 f,vec2 s,float w){vec2 e=min(f,1.-f)*s;return smoothstep(0.,w,min
 #ifdef PROP
 { vec3 on=normalize(vON),an=abs(on);vec2 q=an.y>.72?vOP.xz:(an.x>an.z?vOP.zy:vOP.xy);vec3 c=diffuseColor.rgb;
   if(vK>4.5&&vK<5.5){ vec4 t=texture2D(uLeaf,vLf);if(t.a<.42)discard;c*=.34+t.r*1.02;c*=mix(vec3(1.),mix(vec3(.80,1.,.88),vec3(1.16,1.03,.74),vTn),step(c.b*1.3,c.g)); }
-  else { float n1=texture2D(uDet,q*.13).r,n2=texture2D(uDet,q*.5+.3).r;c*=.5+n1*.5+n2*.32;
+  else {
+#ifdef FAR
+    c*=.98;
+#else
+    float n1=texture2D(uDet,q*.13).r;
+#ifdef LITE
+    c*=.68+n1*.52;
+#else
+    float n2=texture2D(uDet,q*.5+.3).r;c*=.5+n1*.5+n2*.32;
+#endif
     if(vK<.5) c*=1.+smoothstep(.35,.95,on.y)*.12;
     else if(vK<1.5){ vec2 b=q/vec2(1.5,.75);float rw=floor(b.y);b.x+=rw*.5+h21(vec2(rw,3.))*.3;vec2 id=floor(b);float r=h21(id),e=bev(fract(b),vec2(1.5,.75),.075);c*=mix(1.,.84+r*.3,.8);c=mix(c*vec3(.60,.56,.62),c,mix(1.,e,.75));c*=1.+.1*smoothstep(.7,.95,fract(b.y))*e; }
     else if(vK<2.5){ float pl=q.x/.42;float id=floor(pl),g=texture2D(uDet,vec2(q.x*1.6,q.y*.09)+id*.37).r;c*=(.78+h21(vec2(id,7.))*.36)*(.62+g*.62)*mix(.5,1.,smoothstep(0.,.09,min(fract(pl),1.-fract(pl)))); }
     else if(vK<3.5){ vec2 b=vec2(q.x/.95,vOP.y/.8);float rw=floor(b.y);b.x+=mod(rw,2.)*.5;vec2 f=fract(b);float r=h21(floor(b)),d=length(vec2((f.x-.5)*1.05,max(0.,.52-f.y)*1.05));c*=(.82+r*.34)*mix(.55,1.1,smoothstep(.56,.46,d))*mix(1.12,.78,f.y); }
     else if(vK<4.5){ float g=texture2D(uDet,vec2(q.x*.95,q.y*.12)).r;c*=.42+smoothstep(.36,.78,g)*.86; }
     else { vec2 b=q/vec2(3.4,3.4);float e=bev(fract(b),vec2(3.4),.07);c*=(1.+h21(floor(b))*.2)*mix(.7,1.,e);c*=mix(.86,1.,smoothstep(.3,.5,n1)); }
+#endif
     if(vSw<=0.&&vGlow<.05)c*=mix(vec3(.60,.62,.74),vec3(1.),smoothstep(-.2,1.7,vOP.y)); }
   diffuseColor.rgb=c; }
 #endif
@@ -140,7 +154,11 @@ if(vK>4.5&&vK<5.5)normal=normalize(vNormal);
       totalEmissiveRadiance+=diffuseColor.rgb*vec3(.15,.135,.125);
       #endif
       #ifdef PROP
-      { float rr=1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(.7,.85,1.)*rr*rr*rr*.3;if(vK>4.5&&vK<5.5)totalEmissiveRadiance+=diffuseColor.rgb*.16; }
+      {
+#ifndef FAR
+float rr=1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(.7,.85,1.)*rr*rr*rr*.3;
+#endif
+if(vK>4.5&&vK<5.5)totalEmissiveRadiance+=diffuseColor.rgb*.16; }
       #endif
       if(uRim>0.){ float rr=pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=uRimC*rr*uRim*(.55+.45*normalize(vNormal).y); }`);
   };
@@ -149,6 +167,9 @@ if(vK>4.5&&vK<5.5)normal=normalize(vNormal);
 }
 export const propMat = makeMat();
 export const propMat2 = makeMat({ double: true });
+export const farMat = makeMat({ far: 1 }), farMat2 = makeMat({ far: 1, double: true });
+/** נקרא אחרי שנקבעה רמת הגרפיקה: גרסה קלה של החומרים לטלפון */
+export const liteMats = () => { for (const m of [propMat, propMat2, farMat, farMat2]) { m.defines.LITE = 1; m.needsUpdate = true; } };
 const leafDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); leafDepth.onBeforeCompile = s => { s.uniforms.uLeaf = U.leaf; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec2 vLf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=kind;vLf=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vK;varying vec2 vLf;uniform sampler2D uLeaf;').replace('#include <map_fragment>', '#include <map_fragment>\nif(vK>4.5&&vK<5.5&&texture2D(uLeaf,vLf).a<.42)discard;'); };
 export { leafDepth };
 export function mesh(geo, mat = propMat, cast = true) { const lf = geo instanceof Geo && geo.k.includes(5), m = new THREE.Mesh(geo instanceof Geo ? geo.build() : geo, lf && mat === propMat ? propMat2 : mat); if (lf) m.customDepthMaterial = leafDepth; m.castShadow = cast; m.receiveShadow = true; return m; }
