@@ -147,3 +147,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:15px}dt{op
 @media(max-width:600px),(max-height:480px){.sw.c{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.sw.c button{width:auto}.look .go{position:sticky;bottom:0}}
 .touch.nopad #region{visibility:hidden}.touch .bosscard{transition:opacity .2s}.touch:not(.cine) .bosscard{opacity:0}
 @media(orientation:landscape) and (max-height:480px){.touch #toasts{top:112px}.touch .toast{padding:6px 28px}.touch .toast b{font-size:25px}}
+@media(orientation:landscape) and (max-height:480px){.touch #quest:not(:empty){padding:4px 9px;gap:1px}.touch #quest b{font-size:21px}.touch #quest i{font-size:17px}}
+@media(orientation:landscape) and (max-height:385px){#touch{--s:calc(var(--ts,1)*.92)}}
