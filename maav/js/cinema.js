@@ -3,7 +3,7 @@ import {THREE,G,S,clamp,lerp,V,colliders as Col,pick} from './core.js';
 import {Person,WHO,loadModel,FITS} from './people.js';import {ZONES} from './sets.js';import * as W from './world.js';import {say,hush} from './audio.js';
 const p1=V(),p2=V(),q1=V();
 export class Cinema{
- async play(c,ui){const P=G.player;G.cut=true;ui.cut(true);const keep={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,zone:G.zone,veh:G.veh,hour:G.hour,wx:G.weather};this.skip=false;this.fast=false;await ui.fade(1,.35);
+ async play(c,ui){const P=G.player;G.cut=true;ui.cut(true);const kp=(G.veh||P).pos,keep={x:kp.x,y:kp.y,z:kp.z,yaw:P.yaw,zone:G.zone,veh:G.veh,hour:G.hour,wx:G.weather};this.skip=false;this.fast=false;await ui.fade(1,.35);
   const base=this.base(c.at);const need=Object.keys(c.who||{}).map(k=>WHO[k]?.m||k.replace(/#.*/,''));await Promise.all(need.map(m=>loadModel(m).catch(()=>0)));
   if(G.veh)G.leave(true);G.setZone(base.zone);if(c.h!=null)G.hour=c.h;if(c.wx)G.weather=c.wx;const oldFit=S.outfit;if(c.fit){await loadModel(FITS[c.fit].m);P.fit(c.fit)}
   const A=this.act={};const put=(o,a)=>{const[x,z,y=0,an='idle',dy]=a;o.pos.set(base.x+x,0,base.z+z);o.pos.y=dy!=null?base.y+dy:W.floorAt(o.pos.x,o.pos.z,base.y+1.2);o.yaw=y+(base.yaw||0);o.baseK=an;o.crouch=false;o.spd=0;o.play(an,0);o.update(.01)};
