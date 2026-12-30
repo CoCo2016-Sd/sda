@@ -46,7 +46,7 @@ export class Missions{
  limit(s,why='נגמר הזמן'){if(!s.limit)return()=>0;/* אחרי כל כישלון מקבלים עוד זמן */let t=s.limit*(1+.25*Math.min(4,this.triesCh==S.ch?this.tries||0:0));return dt=>{t-=dt;this.ui.timer(t);if(t<=0){this.fail(why);return 1}}}
  async step(s){const ui=this.ui,P=G.player;if(s.h!=null&&s.k!='cut'){const d=((s.h-G.hour)%24+24)%24;if(d>1.2)G.ff=s.h}if(s.title&&s.k!='cut')ui.chapter(this.head());if(s.t)ui.obj(s.t);if(s.say)this.speak(s.say,3);const tick=this.limit(s),done=r=>{this.mk.hide();this.tgt=null;ui.timer();ui.prompt();return r};
   switch(s.k){
-  case'cut':{if(s.pre)this.pre(s.pre);const c={...s,title:s.title?this.head():null,at:s.at};this.clean(1);G.police.clear(1);await this.cine.play(c,ui);if(c.lines&&S.ch)0;return 'ok'}
+  case'cut':{if(s.pre)this.pre(s.pre);const c={...s,title:s.title?this.head():null,at:s.at};this.clean(1);G.police.clear(1);await this.cine.play(c,ui);G.carNear(60);return 'ok'}
   case'news':{return'ok'}
   case'msg':{ui.message(s.from,s.x);await this.wait(this.delay(2.2));return'ok'}
   case'call':{if(s.ring){G.audio.ui('ring')}ui.calling(s.who);await this.speak(s.lines,s.ring?1.6:.5);ui.calling();return'ok'}
