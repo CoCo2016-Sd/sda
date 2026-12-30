@@ -12,7 +12,7 @@ export class UI{
  cut(on){document.body.classList.toggle('cut',on);$('#skip').hidden=!on;if(on){this.closePhone();this.closeSheet();$('#hud').hidden=true}else $('#hud').hidden=G.mode!='play';if(on)G.unlock()}
  toast(t,h){if(!t)return;const p=document.createElement('p');if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}p.append(t);$('#toast').append(p);setTimeout(()=>p.remove(),h?5200:3400);while($('#toast').children.length>4)$('#toast').firstChild.remove()}
  tip(t){this.toast(t,'טיפ')}
- obj(t='',n){clearTimeout(this.oT);$('#obj').textContent=t;if(/^העיר שלך/.test(t))this.oT=setTimeout(()=>this.obj(),9000);$('#nx').hidden=!n}
+ obj(t='',n){clearTimeout(this.oT);if(G.touch)t=t.replace('(C)','(כפתור החצים למטה)');$('#obj').textContent=t;if(/^העיר שלך/.test(t))this.oT=setTimeout(()=>this.obj(),9000);$('#nx').hidden=!n}
  prompt(t,k){const p=$('#pr');if(!t){if(!p.hidden)p.hidden=true;this.pt=null;return}if(k)this.busy=true;this.pT=G.t;if(this.pt==t)return;this.pt=t;p.innerHTML=k?`<kbd>${k}</kbd>`:'';p.append(t);p.hidden=false}
  timer(t){const e=$('#tm');if(t==null){e.hidden=true;return}e.hidden=false;t=Math.max(0,t);e.textContent=`${t/60|0}:${String(Math.floor(t%60)).padStart(2,'0')}`;e.classList.toggle('lo',t<11)}
  meter(t,v,bad){const e=$('#mt');if(t==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=t;e.querySelector('b').style.width=clamp(v)*100+'%';e.classList.toggle('bad',!!bad)}
