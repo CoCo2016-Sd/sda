@@ -1,0 +1,33 @@
+/* סצנות קולנועיות: שחקנים, זוויות מצלמה, דיאלוגים וכתוביות */
+import {THREE,G,S,clamp,lerp,V,colliders as Col,pick} from './core.js';
+import {Person,WHO,loadModel,FITS} from './people.js';import {ZONES} from './sets.js';import * as W from './world.js';import {say,hush} from './audio.js';
+const p1=V(),p2=V(),q1=V();
+export class Cinema{
+ async play(c,ui){const P=G.player;G.cut=true;ui.cut(true);const keep={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,zone:G.zone,veh:G.veh,hour:G.hour,wx:G.weather};this.skip=false;this.fast=false;await ui.fade(1,.35);
+  const base=this.base(c.at);const need=Object.keys(c.who||{}).map(k=>WHO[k]?.m||k.replace(/#.*/,''));await Promise.all(need.map(m=>loadModel(m).catch(()=>0)));
+  if(G.veh)G.leave(true);G.setZone(base.zone);if(c.h!=null)G.hour=c.h;if(c.wx)G.weather=c.wx;const oldFit=S.outfit;if(c.fit){await loadModel(FITS[c.fit].m);P.fit(c.fit)}
+  const A=this.act={};const put=(o,a)=>{const[x,z,y=0,an='idle',dy]=a;o.pos.set(base.x+x,0,base.z+z);o.pos.y=dy!=null?base.y+dy:W.floorAt(o.pos.x,o.pos.z,base.y+1.2);o.yaw=y+(base.yaw||0);o.baseK=an;o.crouch=false;o.spd=0;o.play(an,0);o.update(.01)};
+  P.root.visible=!c.noA;put(P,c.a||[0,0,0]);A.ayira=P;for(const[k,a]of Object.entries(c.who||{})){const w=WHO[k],m=w?.m||k.replace(/#.*/,'');const o=new Person(m,{g:w?.g});o.key=k;put(o,a);A[k]=o}
+  if(c.car){const{Car}=await import('./cars.js');this.car=new Car(c.car[0],base.x+c.car[1],base.z+c.car[2],c.car[3]||0);this.car.fixed=1;this.car.keep=1}
+  G.focus.copy(P.pos);G.crowd.warm=1;for(let i=0;i<24;i++)G.crowd.update(.13);G.crowd.warm=0;let i=0;this.mus=G.audio.want;G.audio.want=c.mus||'tense';if(c.title)ui.chapter(c.title);
+  this.shot(c.lines[0],0,c);await ui.fade(0,.6);
+  for(const l of c.lines){if(this.skip)break;const[who,txt,an,shot]=l;if(typeof who=='function'){who();continue}this.shot(l,i++,c);const a=A[who];if(a&&an)a.play(an,.35);else if(a&&/idle|listen/.test(a.curK))a.play(pick(['talk','sure','talk']),.35);if(a)a.talking=true;const w=WHO[who];ui.sub(w?.n||'',txt,w?.c);say(who,txt);const T=Math.max(1.9,txt.length*.066+.9);await this.wait(T);if(a){a.talking=false;if(!an||!/sit|text|phone|cheer|clap/.test(an))a.play(a.baseK=='sit'?'sit':a.baseK=='idle'?'listen':a.baseK,.4)}}
+  ui.sub();hush();let r=null;if(c.choice){this.shot(['ayira','','','close'],99,c);r=await ui.choice(c.choice.q,c.choice.o);c.choice.o[r].f?.(S)}
+  await ui.fade(1,.4);for(const[k,o]of Object.entries(A))if(o!=P)o.remove();this.act=null;this.car?.remove();this.car=null;this.cam=null;P.root.visible=true;P.pose=null;if(c.fit&&!c.keepFit)P.fit(oldFit);G.audio.want=this.mus;if(c.keepH==null&&c.h==null)G.hour=keep.hour;
+  if(c.end){const e=c.end;if(e.zone!==undefined)G.setZone(e.zone);if(e.at){const Z=typeof e.at=='string'&&ZONES[e.at],b=Z?{x:Z.x,y:Z.y,z:Z.z,yaw:Z.yaw,zone:e.at}:this.base(e.at);G.setZone(b.zone);P.pos.set(b.x,b.y+.1,b.z);P.yaw=b.yaw||0}}else if(!c.stay){G.setZone(keep.zone);P.pos.set(keep.x,keep.y,keep.z);P.yaw=keep.yaw;if(keep.veh&&!keep.veh.gone)G.enter(keep.veh,true)}
+  P.play('idle',0);G.cut=false;ui.cut(false);G.resetCam();await ui.fade(0,.5);return r}
+ base(at){if(typeof at=='string'){if(ZONES[at]){const z=ZONES[at],pent=z.pent;return{x:pent?0:z.lights?({studio:0,police:200,club:400,gallery:600,ware:800,gala:1000})[at]:0,y:pent?z.y:-60,z:0,zone:at}}const p=W.PL[at];return{x:p.x,y:W.floorAt(p.x,p.z,5),z:p.z,zone:null}}if(!at)return{x:G.player.pos.x,y:G.player.pos.y,z:G.player.pos.z,zone:G.zone?.id||null};return{x:at[0],y:at[1]??W.floorAt(at[0],at[2],5),z:at[2],yaw:at[3]||0,zone:at[4]||null}}
+ wait(T){return new Promise(r=>{let t=0;this.tick=dt=>{t+=dt;if(t>=T||this.skip||this.fast){this.fast=false;this.tick=null;r()}}})}
+ head(o,v=p1){const b=o.b?.Head;if(b&&o.body?.visible){b.updateWorldMatrix(true,false);v.setFromMatrixPosition(b.matrixWorld);v.y+=.06}else v.copy(o.pos).add(q1.set(0,1.6,0));return v}
+ shot(l,i,c){const A=this.act,sp=A[l[0]]||A.ayira,others=Object.values(A).filter(o=>o!=sp&&(o.root.visible));const ot=others.sort((a,b)=>a.pos.distanceTo(sp.pos)-b.pos.distanceTo(sp.pos))[0];const h=this.head(sp,V()),fw=sp.fwd(V());const d=ot&&ot.pos.distanceTo(sp.pos)<7?this.head(ot,V()).sub(h).setY(0).normalize():fw;const mid=fw.clone().add(d).normalize();const side=V(mid.z,0,-mid.x),s=(this.sd=this.sd||(i%2?1:-1));let k=l[3]||(i==0?'wide':['over','close','close','over','two','close'][i%6]);if((k=='over'||k=='two')&&!ot)k=i%2?'close':'med';let pos,look,fov=38;
+  if(k=='close'){pos=h.clone().addScaledVector(mid,1.35).addScaledVector(side,s*.42).add(V(0,.04,0));look=h.clone().addScaledVector(side,-s*.06);fov=30}
+  if(k=='med'){pos=h.clone().addScaledVector(mid,2.3).addScaledVector(side,s*.8).add(V(0,-.1,0));look=h.clone().add(V(0,-.22,0));fov=36}
+  if(k=='low'){pos=h.clone().addScaledVector(mid,2.6).addScaledVector(side,s*.7).add(V(0,-1.05,0));look=h.clone().add(V(0,-.1,0));fov=42}
+  if(k=='over'){const o=this.head(ot,V());const sd=V(d.z,0,-d.x);pos=o.clone().addScaledVector(d,1*.75).addScaledVector(sd,s*.46).add(V(0,.1,0));look=h.clone();fov=30;if(o.distanceTo(h)<1)pos.addScaledVector(d,.5)}
+  if(k=='two'){const o=this.head(ot,V()),m=o.clone().add(h).multiplyScalar(.5),sd=V(d.z,0,-d.x);const L=o.distanceTo(h);pos=m.clone().addScaledVector(sd,s*(L*.9+1.5)).add(V(0,.05,0));look=m.add(V(0,-.12,0));fov=38}
+  if(k=='wide'){const m=V();let n=0;for(const o of Object.values(A))if(o.root.visible&&o.pos.distanceTo(sp.pos)<9){m.add(o.pos);n++}m.multiplyScalar(1/n);const sd=V(d.z,0,-d.x);pos=m.clone().addScaledVector(sd,s*4.4).addScaledVector(d,1.1).add(V(0,1.9,0));look=m.add(V(0,1.15,0));fov=46}
+  if(k=='back'){pos=h.clone().addScaledVector(fw,-2.6).addScaledVector(side,.75).add(V(0,.25,0));look=h.clone().addScaledVector(fw,6).add(V(0,-.3,0));fov=44}
+  if(Array.isArray(k)){const b=this.base(c.at);pos=V(b.x+k[0],b.y+k[1],b.z+k[2]);look=V(b.x+k[3],b.y+k[4],b.z+k[5]);fov=k[6]||42}
+  if(!Array.isArray(k)){const dir=pos.clone().sub(look),L=dir.length();dir.normalize();const fr=Col.ray(look,dir,L,.2,.18);if(fr<L-.1)pos=look.clone().addScaledVector(dir,Math.max(.7,fr))}
+  this.cam={pos,look,fov,t:0,dr:V((Math.random()-.5)*.12,.02,(Math.random()-.5)*.12),k}}
+ update(dt){const A=this.act;if(A)for(const o of Object.values(A)){if(o!=G.player||1)o.update(dt)}this.tick?.(dt);const c=this.cam;if(!c)return;c.t+=dt;const C=G.cam;const z=Math.min(1,c.t*.02);p2.copy(c.look).sub(c.pos).multiplyScalar(z*1.1);C.position.copy(c.pos).add(p2).addScaledVector(c.dr,c.t*.5);C.position.x+=Math.sin(G.t*.7)*.008;C.position.y+=Math.sin(G.t*.9)*.008;C.up.set(0,1,0);C.lookAt(c.look);if(C.fov!=c.fov){C.fov=innerWidth<innerHeight?Math.min(70,c.fov*1.55):c.fov;C.updateProjectionMatrix()}}}
