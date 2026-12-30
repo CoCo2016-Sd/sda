@@ -1,6 +1,8 @@
 /* תשתית משותפת: מצב המשחק, מתמטיקה, התנגשויות ושמירה */
 import * as THREE from 'three';
 export {THREE};
+/* טוען את הטקסטורות של המודלים דרך <img>, כי יש אתרים שחוסמים fetch לכתובות blob */
+export const viaImg=l=>l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'via-img'}});
 export const G={scene:null,cam:null,ren:null,dt:0,t:0,mode:'load',paused:false,cut:false,ui:null,player:null,veh:null,people:[],cars:[],hour:19,weather:'clear',night:0,zone:null,wanted:0,settings:{q:'auto',vol:.8,mus:.55,voice:true,sens:1,day:24,all:false,subs:true}};
 export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 export const angd=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};

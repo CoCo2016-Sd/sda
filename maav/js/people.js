@@ -1,8 +1,8 @@
 /* דמויות: טעינה, אנימציה, שחקנית, אזרחים */
-import {THREE,G,S,clamp,lerp,damp,angd,rand,pick,colliders as Col,V,emit,smooth} from './core.js';
+import {THREE,G,S,clamp,lerp,damp,angd,rand,pick,colliders as Col,V,emit,smooth,viaImg} from './core.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import * as W from './world.js';
-const ld=new GLTFLoader(),cache={};let clips={};const cut={};
+const ld=viaImg(new GLTFLoader()),cache={};let clips={};const cut={};
 export async function loadAnims(){const g=await ld.loadAsync('assets/anims.glb');for(const c of g.animations)clips[c.name]=c}
 export const loadModel=n=>cache[n]=cache[n]||ld.loadAsync(`assets/chars/${n}.glb`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;o.material.envMapIntensity=.55;if(o.material.name=='hair'){o.material.alphaTest=.42;o.material.side=THREE.DoubleSide}}});g.scene.userData.ok=1;loaded[n]=g.scene;return g.scene},e=>{delete cache[n];throw e});
 export const loaded={};
