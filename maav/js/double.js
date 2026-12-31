@@ -65,7 +65,7 @@ export class Double{
    if(i==2){S.fans+=150;G.flash=1;G.audio.shutter();this.sus(-3,'היא צחקה והצטלמה');this.press('cute')}else{const k=i?'noa':'omer',n=i?'נועה':'עומר';if(ally(S,k)){this.sus(-16,`${n} אישר${i?'ה':''} את האליבי`);this.press('ok')}else{this.sus(8,`${n} לא גיב${i?'תה':'ה'} אותך`);this.press('lie')}}}}}
  /* ---- חשיפה ---- */
  expose(){S.sus=62;S.dbl.lv=2;const l=Math.round(S.fans*.12);S.fans-=l;this.press('out',0);G.audio.sting();G.ui.toast(`השם שלך פורסם · ‎−${l.toLocaleString('he-IL')} מעריצים. המשטרה בדרך`,'נחשפת');for(const p of[...this.fans,...this.paps,this.rep])this.free(p);G.police.set(2)}
- update(dt){if(G.cut||G.lock)return;const ui=G.ui,P=G.player;if(this.lk)this.leak(dt);
+ update(dt){if(S.duo){if(!this.el.hidden)this.el.hidden=true;if(this.fans.length||this.paps.length||this.rep)this.clear();return}if(G.cut||G.lock)return;const ui=G.ui,P=G.player;if(this.lk)this.leak(dt);
   this.T-=dt;if(this.T<0){this.T=.25;const c=this.c=this.calm(),st=!G.zone&&!G.veh&&!(S.ch==0&&S.step<8);this.seen=st?this.wits():[];this.hud(st)
    if(S.sus>0&&!G.wanted){this.dec-=.25;if(this.dec<0){this.dec=45;S.sus=Math.max(0,S.sus-1)}}const lv=this.lv;if(S.dbl.lv&&S.sus<LV[S.dbl.lv-1]-10)S.dbl.lv--;if(lv>(S.dbl.lv||0)&&c)this.level(lv);
    if(!c&&!G.wanted&&(this.fans.length||this.paps.length||this.rep))this.clear();

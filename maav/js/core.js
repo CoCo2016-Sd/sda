@@ -43,7 +43,7 @@ export const floors=[];export const addFloor=(x0,z0,x1,z1,y,o={})=>{const f={x0,
 
 /* ---------- שמירה ---------- */
 const KEY='maav-double-life-v1';
-export const fresh=()=>({v:1,ch:0,step:0,max:0,money:4500,outfit:'casual',outfits:['casual','thief'],cars:['ferrari'],car:'ferrari',homes:['pent'],home:'pent',picks:{},rel:{noa:50,omer:50,daniel:20,romi:0,zoe:40},up:{eng:0,tyre:0,arm:0,nit:0,rim:null,glow:null,wing:null,matte:0},hs:{t:'gallery',way:'door',car:'own',crew:[],gear:{},sc:{},done:{}},sus:0,press:[],dbl:{},flags:{},side:{},cats:[],best:{},msgs:[],calls:{},news:[],hour:19.2,day:1,weather:'clear',px:null,pz:null,fans:120,heists:0,time:0,done:false});
+export const fresh=()=>({v:1,ch:0,step:0,max:0,money:4500,outfit:'casual',outfits:['casual','thief'],cars:['ferrari'],car:'ferrari',homes:['pent'],home:'pent',picks:{},rel:{noa:50,omer:50,daniel:20,romi:0,zoe:40},up:{eng:0,tyre:0,arm:0,nit:0,rim:null,glow:null,wing:null,matte:0},hs:{t:'gallery',way:'door',car:'own',crew:[],gear:{},sc:{},done:{}},sus:0,press:[],dbl:{},flags:{},side:{},cats:[],best:{},msgs:[],calls:{},news:[],hour:19.2,day:1,weather:'clear',px:null,pz:null,fans:120,heists:0,time:0,done:false,duo:null,s1:null,area:'tlv',max2:0});
 export let S=fresh();export const setS=s=>{S=Object.assign(fresh(),s);S.rel={...fresh().rel,...S.rel};S.up={...fresh().up,...S.up};return S};
 export const store={mem:null,
  raw(){let r=null;try{r=localStorage.getItem(KEY)}catch(e){}return r||this.mem},
