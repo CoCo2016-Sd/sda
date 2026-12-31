@@ -28,7 +28,7 @@ export class Person{
  face(x,z,k=9,dt=.016){this.yaw+=angd(this.yaw,Math.atan2(x-this.pos.x,z-this.pos.z))*(1-Math.exp(-k*dt))}
  /* תנועה עם התנגשות וגובה קרקע */
  move(vx,vz,dt){const n=Math.max(1,Math.ceil(Math.hypot(vx,vz)*dt/.25));let hit=null;for(let i=0;i<n;i++){this.pos.x+=vx*dt/n;this.pos.z+=vz*dt/n;hit=Col.push(this.pos,this.r,this.pos.y,1.7)||hit}const f=W.floorAt(this.pos.x,this.pos.z,this.pos.y);if(this.pos.y>f+.02&&this.vy<=0&&this.pos.y-f<.55&&!this.jumping){this.pos.y=damp(this.pos.y,f,18,dt);this.vy=0;this.gnd=true}else{this.vy-=17*dt;this.pos.y+=this.vy*dt;this.gnd=false;if(this.pos.y<=f){this.pos.y=f;if(this.vy<-13)this.fall?.(-this.vy);this.vy=0;this.gnd=true;this.jumping=false}}return hit}
- remove(){this.dead=true;this.root.removeFromParent();this.mx?.stopAllAction();this.tag?.remove?.()}}
+ remove(){this.dead=true;this.offB?.();this.root.removeFromParent();this.mx?.stopAllAction();this.tag?.remove?.()}}
 
 /* ---------- השחקנית ---------- */
 export class Player extends Person{constructor(){super(FITS[S.outfit].m,{g:'f'});this.hp=100;this.sta=1;this.fit()}
@@ -50,7 +50,7 @@ export const POP=[];for(let i=0;i<11;i++){POP.push(MP[i],FP[i])}POP.push(...MP.s
 const BARK=['איזה חום היום.','ראית את הקמפיין של איירה? היא ענקית.','אין חניה בעיר הזאת. אין!','נו, איפה הקורקינט שלי?','שמעת על השודדת? אומרים שהיא רוח רפאים.','קפה הפוך, ותעשה אותו חזק.','הים היום מושלם.','רגע, זאת לא איירה מהטלוויזיה?!','עוד מגדל. עוד מגדל. איפה השמיים?','אתמול ראיתי אותה, את השודדת. נשבע לך.'],FAN=['איירה! אפשר סלפי?','וואו, את איירה! אני מעריץ!','איירה, את השראה!','אמא שלי לא תאמין שפגשתי אותך!'],SCARE=['תזהרי!','אמא׳לה!','משטרה! תקראו למשטרה!','היא משוגעת!','תברחו!'],THIEF=['זאת… זאת השודדת!','ראיתם את המסכה?!','תצלמו, זאת היא!'];
 class Ped extends Person{constructor(m){super(m,{npc:1,hp:30});this.v=rand(1.05,1.55);this.st='walk';this.idleK=pick(['idle','idle','phone','text','talk'])}
  place(x,z,seg){this.pos.set(x,W.floorAt(x,z,3),z);this.seg=seg;this.st=Math.random()<.17?'idle':'walk';this.pt=rand(6,16);this.hp=30;this.stun=0;this.down=0;this.root.rotation.z=0;this.barked=0;this.yaw=seg.ax=='x'?(seg.d>0?Math.PI/2:-Math.PI/2):(seg.d>0?0:Math.PI)}
- think(dt){const P=G.focus,dx=this.pos.x-P.x,dz=this.pos.z-P.z,d=Math.hypot(dx,dz);if(this.down>0){this.down-=dt;this.root.rotation.x=damp(this.root.rotation.x,-1.45,9,dt);this.play('idle');if(this.down<=0){this.root.rotation.x=0;this.panic(5)}return}
+ think(dt){if(this.ctl&&this.down<=0&&this.stun<=0)return this.ctl(dt,this);const P=G.focus,dx=this.pos.x-P.x,dz=this.pos.z-P.z,d=Math.hypot(dx,dz);if(this.down>0){this.down-=dt;this.root.rotation.x=damp(this.root.rotation.x,-1.45,9,dt);this.play('idle');if(this.down<=0){this.root.rotation.x=0;this.panic(5)}return}
   if(this.stun>0){this.stun-=dt;this.locomote(0);return}
   if(this.st=='flee'){this.pt-=dt;const a=Math.atan2(dx,dz)+this.fo;this.yaw+=angd(this.yaw,a)*Math.min(1,dt*6);const f=this.fwd();const h=this.move(f.x*4.4,f.z*4.4,dt);if(h)this.fo+=dt*4;this.locomote(4.4);if(this.pt<0)this.st='walk';return}
   if(this.st=='idle'){this.pt-=dt;if(this.pt<0)this.st='walk';this.locomote(0);this.talk(d);this.pos.y=damp(this.pos.y,W.floorAt(this.pos.x,this.pos.z,this.pos.y+.5),9,dt);return}
@@ -59,7 +59,7 @@ class Ped extends Person{constructor(m){super(m,{npc:1,hp:30});this.v=rand(1.05,
   this.yaw+=angd(this.yaw,Math.atan2(tx-this.pos.x,tz-this.pos.z))*Math.min(1,dt*3.5);const f=this.fwd();const h=this.move(f.x*this.v,f.z*this.v,dt);this.locomote(this.v);this.talk(d);
   const p=s.ax=='x'?this.pos.x:this.pos.z;if(s.d>0?p>s.b:p<s.a){/* בפינה: פונה סביב הבלוק או ממשיך */const C=s.corner(s.d,this);if(C)this.seg=C;else this.gone=true}if(h&&Math.random()<dt*1.5){this.seg={...s,c:s.c+rand(-1,1)*.8}}}
  talk(d){if(d<4&&!this.barked&&!G.cut&&!G.zone){this.barked=1;if(Math.random()<.5){const l=G.player.mask?(emit('spotted',this),pick(THIEF)):S.fans>400&&Math.random()<.5?pick(FAN):pick(BARK);emit('bark',this,l);if(G.player.mask)this.panic(4)}}}
- panic(t=7){if(this.down>0)return;this.st='flee';this.pt=t+Math.random()*3;this.fo=rand(-.6,.6)}
+ panic(t=7){if(this.down>0||this.ctl)return;this.st='flee';this.pt=t+Math.random()*3;this.fo=rand(-.6,.6)}
  knock(v){if(this.down>0)return;this.down=6+Math.random()*4;this.hp-=v*3;G.audio?.thud()}}
 /* מסלולי הליכה על המדרכות */
 const seg=[];(()=>{for(let i=0;i<W.NS.length-1;i++)for(let j=0;j<W.EW.length-1;j++){const x0=W.NS[i][0]+W.NS[i][1]/2+3.1,x1=W.NS[i+1][0]-W.NS[i+1][1]/2-3.1,z0=W.EW[j][0]+W.EW[j][1]/2+3.1,z1=W.EW[j+1][0]-W.EW[j+1][1]/2-3.1;const q=[{ax:'x',c:z0,a:x0,b:x1},{ax:'x',c:z1,a:x0,b:x1},{ax:'z',c:x0,a:z0,b:z1},{ax:'z',c:x1,a:z0,b:z1}];q.forEach((s,k)=>{s.corner=(d,p)=>{const end=d>0?s.b:s.a;if(s.ax=='x'){const t=end==x1?q[3]:q[2];return{...t,d:s.c==z0?1:-1,corner:t.corner,c:t.c+rand(-.8,.8)}}const t=end==z1?q[1]:q[0];return{...t,d:s.c==x0?1:-1,corner:t.corner,c:t.c+rand(-.8,.8)}};s.w=1;seg.push(s)})}
@@ -68,7 +68,7 @@ export class Crowd{constructor(){this.p=[];this.max=26;this.li=0;this.T=0}
  update(dt){const F=G.focus,want=G.zone?.crowd===0||G.zone&&!G.zone.street?0:Math.round(this.max*(G.night>.8?.7:1)*(this.k??1)*(G.weather=='rain'?.6:1));this.T-=dt;if(this.T<0){this.T=.12;for(let i=this.p.length-1;i>=0;i--){const p=this.p[i],d=Math.hypot(p.pos.x-F.x,p.pos.z-F.z);if(p.gone||d>(p.down>0?130:105)||want==0){p.remove();this.p.splice(i,1)}}
    if(this.p.length<want)this.spawn(F)}
   for(const p of this.p){p.think(dt);p.update(dt)}}
- spawn(F,near){for(let t=0;t<14;t++){const s=pick(seg),u=rand(s.a,s.b),c=s.c+rand(-1.1,1.1),x=s.ax=='x'?u:c,z=s.ax=='x'?c:u,d=Math.hypot(x-F.x,z-F.z);if(d>95||d<(this.warm||near?9:42))continue;const vis=G.cam&&!this.warm&&(()=>{const v=V(x,1,z).project(G.cam);return v.z<1&&Math.abs(v.x)<1.1&&d<60})();if(vis&&!near)continue;if(Col.inside(x,1,z,.3))continue;let m=pick(POP);if(!loaded[m]){loadModel(m).catch(()=>{});const have=POP.filter(k=>loaded[k]);if(!have.length)return;m=pick(have)}const p=new Ped(m);p.place(x,z,{...s,c,d:Math.random()<.5?1:-1});this.p.push(p);return p}}
+ spawn(F,near,max=95,min=9,n=14){for(let t=0;t<n;t++){const s=pick(seg),u=rand(s.a,s.b),c=s.c+rand(-1.1,1.1),x=s.ax=='x'?u:c,z=s.ax=='x'?c:u,d=Math.hypot(x-F.x,z-F.z);if(d>max||d<(this.warm||near?min:42))continue;const vis=G.cam&&!this.warm&&(()=>{const v=V(x,1,z).project(G.cam);return v.z<1&&Math.abs(v.x)<1.1&&d<60})();if(vis&&!near)continue;if(Col.inside(x,1,z,.3))continue;let m=pick(POP);if(!loaded[m]){loadModel(m).catch(()=>{});const have=POP.filter(k=>loaded[k]);if(!have.length)return;m=pick(have)}const p=new Ped(m);p.place(x,z,{...s,c,d:Math.random()<.5?1:-1});this.p.push(p);return p}}
  fill(){this.warm=1;for(let i=0;i<40&&this.p.length<this.max;i++)this.spawn(G.focus);this.warm=0}
  scare(x,z,r,t){for(const p of this.p)if(Math.hypot(p.pos.x-x,p.pos.z-z)<r)p.panic(t)}
  near(x,z,r){let b=null,bd=r;for(const p of this.p){const d=Math.hypot(p.pos.x-x,p.pos.z-z);if(d<bd&&p.down<=0){bd=d;b=p}}return b}}

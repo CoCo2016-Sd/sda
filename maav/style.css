@@ -71,3 +71,5 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 .rel i{position:absolute;top:0;width:2px;height:100%;background:#fff}
 .fates{max-width:640px;display:grid;gap:14px;text-align:right}.fates h3{font-size:44px;text-align:center}.fates p{font-size:clamp(16px,2.2vw,20px);font-weight:400;min-height:0;color:#f4e9ee;line-height:1.45}.fates b{display:block;color:var(--hot)}.fates .cta{justify-self:center}
+#dbl{font-size:14px;font-weight:700;margin:2px 0 0;opacity:.92}#dbl.l1{color:#ffd9a0}#dbl.l2{color:#ffb53a}#dbl.l3{color:#ff7a6a}#dbl.k{animation:bl .5s steps(2) infinite}
+.dl{display:grid;gap:7px;padding:4px 0 14px}.dl>b{font-size:20px}.dl small{line-height:1.4}

@@ -25,7 +25,7 @@ export class Fighter extends Person{constructor(m,x,y,z,o={}){super(m,o);this.f=
 
 export class Police{constructor(){this.cars=[];this.foot=[];this.T=0;this.lastSeen=0;this.bust=0;this.roof=0}
  set(n){n=clamp(n,0,5);if(n>G.wanted){G.wanted=n;this.lastSeen=G.t;this.lx=G.focus.x;this.lz=G.focus.z;G.audio?.ui('no');emit('stars',n)}}
- crime(n,why){if(G.noCrime||G.cut)return;this.heat=(this.heat||0)+n;const w=this.heat>=9?5:this.heat>=6?4:this.heat>=3.4?3:this.heat>=1.8?2:this.heat>=.9?1:0;if(w>G.wanted)this.set(w);else if(G.wanted)this.lastSeen=G.t;if(!G.player.mask&&n>=.5){S.sus=clamp(S.sus+n*1.2,0,100);emit('sus',why)}}
+ crime(n,why){if(G.noCrime||G.cut)return;this.heat=(this.heat||0)+n;const w=this.heat>=9?5:this.heat>=6?4:this.heat>=3.4?3:this.heat>=1.8?2:this.heat>=.9?1:0;if(w>G.wanted)this.set(w);else if(G.wanted)this.lastSeen=G.t;if(G.player.mask)G.crimeT=G.t;if(!G.player.mask&&n>=.5){S.sus=clamp(S.sus+n*1.2,0,100);emit('sus',why)}}
  clear(q){const w=G.wanted;G.wanted=0;this.heat=0;this.bust=0;if(w&&!q)emit('clean',w);for(const c of this.cars)c.out=1;for(const f of this.foot)f.out=1}
  wipe(){this.clear(1);for(const c of this.cars)c.remove();for(const f of this.foot)f.remove();this.cars=[];this.foot=[];G.heli?.g.removeFromParent();G.heli=null}
  spawnCar(k='police'){const F=G.focus;for(let t=0;t<20;t++){const a=Math.random()<.5,i=Math.floor(rand(0,a?N:K)),r=(a?W.NS:W.EW)[i],u=a?rand(-890,570):rand(66,890),x=a?r[0]+r[1]*.25:u,z=a?u:r[0]+r[1]*.25,d=Math.hypot(x-F.x,z-F.z);if(d<85||d>170||G.cars.some(c=>Math.hypot(c.pos.x-x,c.pos.z-z)<9))continue;const c=new Car(k,x,z,Math.atan2(F.x-x,F.z-z));c.siren=true;c.keep=1;c.crew=2;c.who='cop';this.cars.push(c);return c}}
