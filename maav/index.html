@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="vendor/three.core.min.js"><link rel="modulepreload" href="vendor/meshopt_decoder.js"><link rel="modulepreload" href="vendor/jsm/loaders/GLTFLoader.js"><link rel="modulepreload" href="vendor/jsm/utils/BufferGeometryUtils.js"><link rel="modulepreload" href="vendor/jsm/utils/SkeletonUtils.js"><link rel="modulepreload" href="vendor/jsm/postprocessing/EffectComposer.js"><link rel="modulepreload" href="vendor/jsm/postprocessing/UnrealBloomPass.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/ui.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/textures.js"><link rel="modulepreload" href="js/build.js"><link rel="modulepreload" href="js/sky.js"><link rel="modulepreload" href="js/people.js"><link rel="modulepreload" href="js/cars.js"><link rel="modulepreload" href="js/sets.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/police.js"><link rel="modulepreload" href="js/cinema.js"><link rel="modulepreload" href="js/story.js"><link rel="modulepreload" href="js/missions.js"><link rel="modulepreload" href="js/double.js"><link rel="modulepreload" href="js/heist.js"><link rel="modulepreload" href="js/tune.js"><link rel="modulepreload" href="js/street.js">
+<link rel="preload" as="fetch" crossorigin href="assets/anims.glb"><link rel="preload" as="fetch" crossorigin href="assets/ferrari.glb"><link rel="preload" as="fetch" crossorigin href="assets/chars/ayira_white.glb"><link rel="preload" as="fetch" crossorigin href="assets/chars/ayira_casual.glb">
 </head>
 <body>
 <canvas id="c" aria-label="המשחק"></canvas>
@@ -28,7 +31,6 @@
 <div id="touch" hidden><div id="joy"><i></i></div><div id="tb"></div><div id="td"></div></div>
 <main id="menu" hidden></main>
 <div id="load"><h1>מעב<br>חיים כפולים</h1><p id="lt">טוען את העיר</p><i><b id="lb"></b></i></div>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
