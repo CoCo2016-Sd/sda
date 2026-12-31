@@ -3,7 +3,7 @@ import {THREE,rng,clamp} from './core.js';
 /* במחשב המרקמים חדים פי שניים */const HD=matchMedia('(pointer:coarse)').matches?1:2;
 export const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 export const tex=(c,o={})=>{const t=new THREE.CanvasTexture(c);t.colorSpace=o.data?THREE.NoColorSpace:THREE.SRGBColorSpace;if(!o.clamp)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
-const noise=(x,w,h,a,n,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;x.fillStyle=`rgba(${v},${v},${v},${a*r()})`;const s=1+r()*2.5;x.fillRect(r()*w,r()*h,s,s)}};
+export const noise=(x,w,h,a,n,r)=>{for(let i=0;i<n;i++){const v=r()*255|0;x.fillStyle=`rgba(${v},${v},${v},${a*r()})`;const s=1+r()*2.5;x.fillRect(r()*w,r()*h,s,s)}};
 /* שכבות החזיתות. כל שכבה היא 4 על 4 תאים, תא = חלון אחד בקומה אחת. מסכת הזכוכית נשמרת בערוץ האלפא */
 export const L={plain:0,bau:1,bau2:2,glass:3,dark:4,hotel:5,stone:6,office:7,shop:8,azr:9,roof:10,shop2:11,rust:12,strip:13};
 export function facades(){const N=512,R=N*HD,C=128,n=14,data=new Uint8Array(R*R*4*n),D32=new Uint32Array(data.buffer);
@@ -35,7 +35,7 @@ export function facades(){const N=512,R=N*HD,C=128,n=14,data=new Uint8Array(R*R*
 /* ציור שממשיך מעבר לשוליים, כדי שלא יראו תפר בין אריחים */
 const wrap=(x,N,f)=>{for(const a of[-N,0,N])for(const b of[-N,0,N]){x.save();x.translate(a,b);f();x.restore()}};
 /* מפת תבליט מתוך הבהירות של הציור */
-export function relief(t,k=1){const c=t.image,w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,[o,x]=cv(w,h),q=x.createImageData(w,h),H=(i,j)=>d[(((j+h)%h)*w+(i+w)%w)*4+1]/255;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=(H(i-1,j)-H(i+1,j))*k,b=(H(i,j+1)-H(i,j-1))*k,l=Math.hypot(a,b,1),p=(j*w+i)*4;q.data[p]=(a/l*.5+.5)*255;q.data[p+1]=(b/l*.5+.5)*255;q.data[p+2]=(1/l*.5+.5)*255;q.data[p+3]=255}x.putImageData(q,0,0);return tex(o,{data:1})}
+const RC=new Map;export function relief(t,k=1){const key=t.uuid+'|'+k;if(RC.has(key))return RC.get(key);const c=t.image,w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,[o,x]=cv(w,h),q=x.createImageData(w,h),Q=q.data,K=k/255;for(let j=0;j<h;j++){const r=j*w,up=(j?j-1:h-1)*w,dn=(j<h-1?j+1:0)*w;for(let i=0;i<w;i++){const a=(d[(r+(i?i-1:w-1))*4+1]-d[(r+(i<w-1?i+1:0))*4+1])*K,b=(d[(dn+i)*4+1]-d[(up+i)*4+1])*K,l=127.5/Math.sqrt(a*a+b*b+1),p=(r+i)*4;Q[p]=a*l+127.5;Q[p+1]=b*l+127.5;Q[p+2]=l+127.5;Q[p+3]=255}}x.putImageData(q,0,0);const n=tex(o,{data:1});RC.set(key,n);return n}
 export function asphalt(){const N=512*HD,[c,x]=cv(N),r=rng(5);x.scale(HD,HD);x.fillStyle='#57575b';x.fillRect(0,0,512,512);
  for(let i=0;i<40;i++){const a=r()*512,b=r()*512,R=30+r()*80,v=r()<.5?'25,25,30':'150,146,140',o=.03+r()*.07;wrap(x,512,()=>{const g=x.createRadialGradient(a,b,0,a,b,R);g.addColorStop(0,`rgba(${v},${o})`);g.addColorStop(1,`rgba(${v},0)`);x.fillStyle=g;x.fillRect(a-R,b-R,R*2,R*2)})}
  for(let i=0;i<30000*HD;i++){const v=40+r()*r()*190|0;x.fillStyle=`rgba(${v},${v},${v+3},${.12+r()*.3})`;const z=(.5+r()*1.3)*(HD>1?.75:1);x.fillRect(r()*512,r()*512,z,z)}
