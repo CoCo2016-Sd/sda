@@ -4,9 +4,9 @@ import * as W from './world.js';import {Person,FITS,WHO,loadModel} from './peopl
 export class Duo{constructor(){this.b=null;this.cd=1;this.sT=0;this.dg=0}
  get other(){return S.duo?.who=='emily'?'roy':'emily'}
  /* נכנסים לעונה 2: שומרים בצד את הארון והרכבים של עונה 1 */
- enter(ch){if(!S.duo){S.s1={cars:S.cars,car:S.car,outfit:S.outfit,pub:S.pub};S.duo={who:'emily'};S.cars=['coupe'];S.car='coupe'}if(ch==15)S.duo.who='emily';if(ch==16&&S.cars.includes('tesla')){S.cars=S.cars.filter(c=>c!='tesla');S.car=S.cars[0]}if(ch>16&&!S.cars.includes('tesla')){S.cars.push('tesla');S.car='tesla'}S.outfit=S.duo.who;S.sus=0;G.tbtn?.()}
+ enter(ch){S.flags.rev=S.flags.again=0;if(!S.duo){S.s1={cars:S.cars,car:S.car,outfit:S.outfit,pub:S.pub};S.duo={who:'emily'};S.cars=['coupe'];S.car='coupe'}if(ch==15)S.duo.who='emily';if(ch==16&&S.cars.includes('tesla')){S.cars=S.cars.filter(c=>c!='tesla');S.car=S.cars[0]}if(ch>16&&!S.cars.includes('tesla')){S.cars.push('tesla');S.car='tesla'}S.outfit=S.duo.who;S.sus=0;G.tbtn?.()}
  leave(){if(!S.duo)return;Object.assign(S,S.s1||{});S.duo=S.s1=null;S.area='tlv';this.hide();G.player.fit(S.outfit);G.tbtn?.()}
- async sync(){if(!S.duo||G.mode!='play')return this.hide();await Promise.all([loadModel('emily'),loadModel('roy')]);if(!S.duo)return;G.player.fit(S.duo.who);const k=this.other;if(!this.b){this.b=new Person(FITS[k].m,{npc:1});this.b.root.visible=false}this.dress(this.b,k);G.tbtn?.();G.face2?.().catch(()=>0)}
+ async sync(){if(!S.duo||G.mode!='play')return this.hide();await Promise.all([loadModel(FITS.emily.m),loadModel('roy')]);if(!S.duo)return;G.player.fit(S.duo.who);const k=this.other;if(!this.b){this.b=new Person(FITS[k].m,{npc:1});this.b.root.visible=false}this.dress(this.b,k);G.tbtn?.();G.face2?.().catch(()=>0)}
  dress(p,k){const f=FITS[k];p.g=f.g||'f';p.o.glam=!!f.glam;if(p.model!=f.m||!p.body)p.set(f.m);else p.curK=null}
  hide(){const b=this.b;if(!b)return;if(b.seated)unseat(b);b.root.visible=false}
  /* מקום פנוי ליד השחקן */
