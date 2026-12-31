@@ -9,18 +9,21 @@ const HEAD={pap:['״היא נכנסה כוכבת ויצאה שודדת״','צל�
  1:['מי את, הצל?','ערוץ 9 אוסף עדויות. כמה מהן מזכירות אישה מאוד מפורסמת'],2:['תחקיר: איפה הייתה איירה?','הכתבת ליאת ברק משווה בין לילות השוד ללוח הצילומים של הכוכבת'],3:['המשטרה: ״בודקים קשר לידוענית״','התחקיר של ליאת ברק עלה לדיון במטה המיוחד'],
  out:['ערוץ 9 חושף: איירה היא הצל?','השם פורסם, המשטרה יצאה לחפש, והפרקליטים כבר בדרך'],no:['איירה לא הגיבה','הכתבת פנתה לתגובה. הכוכבת הסתלקה'],lie:['״היא לא הייתה איתי״','האליבי של איירה לא החזיק אפילו שעה'],ok:['לאיירה יש אליבי','מקור קרוב לכוכבת: ״היא הייתה איתי כל הערב״'],cute:['איירה: ״בואי נצטלם״','הכתבת באה לתחקיר ויצאה עם סלפי']};
 /* סימן מעל הראש */
-const tx={};const icon=k=>{if(tx[k])return tx[k];const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle={pap:'#ffb53a',fan:'#ff6f9f',rep:'#7ad0ff',leak:'#ff4a3d'}[k];x.beginPath();x.arc(48,48,42,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#1d0f24';x.stroke();x.fillStyle=x.strokeStyle='#1d0f24';
+const tx={};const icon=k=>{if(tx[k])return tx[k];const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle={pap:'#ffb53a',fan:'#ff6f9f',rep:'#7ad0ff',leak:'#ff4a3d',help:'#8affc0',race:'#c9a8ff',show:'#ffe08a'}[k];x.beginPath();x.arc(48,48,42,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#1d0f24';x.stroke();x.fillStyle=x.strokeStyle='#1d0f24';
  if(k=='pap'){x.fillRect(22,34,52,34);x.fillRect(36,26,20,10);x.fillStyle='#ffb53a';x.beginPath();x.arc(48,51,11,0,7);x.fill()}
  if(k=='fan'){x.beginPath();x.moveTo(48,72);x.bezierCurveTo(8,46,28,20,48,36);x.bezierCurveTo(68,20,88,46,48,72);x.fill()}
  if(k=='rep'){x.beginPath();x.arc(48,34,13,0,7);x.fill();x.fillRect(44,46,8,28);x.lineWidth=5;x.beginPath();x.arc(48,38,21,.2,2.94);x.stroke()}
  if(k=='leak'){x.fillRect(42,20,12,36);x.beginPath();x.arc(48,69,7,0,7);x.fill()}
+ if(k=='help'){x.font='900 66px Heebo,Arial,sans-serif';x.textAlign='center';x.fillText('?',48,71)}
+ if(k=='race'){for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2)x.fillRect(26+i*12,26+j*11,12,11);x.fillRect(22,24,5,50)}
+ if(k=='show'){x.beginPath();x.ellipse(36,66,11,8,-.3,0,7);x.ellipse(65,60,11,8,-.3,0,7);x.fill();x.fillRect(42,24,5,42);x.fillRect(71,20,5,40);x.fillRect(42,20,34,9)}
  const t=tx[k]=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
-const mark=(p,k)=>{if(!p.sg){p.sg=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,toneMapped:false}));p.sg.scale.setScalar(.42);p.sg.position.y=2.15;p.sg.renderOrder=9;p.root.add(p.sg)}p.sg.visible=!!k;if(k)p.sg.material.map=icon(k),p.sg.material.needsUpdate=true;p.offB?.();p.offB=k?G.ui.blip(p.pos,k):null};
+export const mark=(p,k)=>{const R=p.root||p.g;if(!p.sg){if(!k)return;p.sg=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,toneMapped:false}));p.sg.scale.setScalar(.42);p.sg.position.y=p.g?.isObject3D?2.3:2.15;p.sg.renderOrder=9;R.add(p.sg)}p.sg.visible=!!k;if(k)p.sg.material.map=icon(k),p.sg.material.needsUpdate=true;p.offB?.();p.offB=k?G.ui.blip(p.pos,k):null};
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5});let MB,MG;
 const camera=p=>{MB=MB||mat('#17161a');MG=MG||mat('#39424f');const g=p.kit=new THREE.Group(),a=new THREE.Mesh(new THREE.BoxGeometry(.15,.1,.07),MB),b=new THREE.Mesh(new THREE.CylinderGeometry(.038,.045,.13,12).rotateX(Math.PI/2),MG);b.position.z=.09;g.add(a,b);g.position.set(0,1.18,.25);p.root.add(g);
  p.pose=(b,q)=>{if(!b.LUpperArm)return;const y=q.yaw,up=q.shoot>0,d=(x,yy,z)=>V(x,yy,z).normalize().applyAxisAngle(V(0,1,0),y);for(const[k,s]of[['L',1],['R',-1]]){q.aim(k+'UpperArm',k+'Forearm',up?d(s*.35,-.45,.75):d(s*.3,-.95,.15));q.aim(k+'Forearm',k+'Hand',up?d(-s*.55,.95,.45):d(-s*.6,-.1,.85))}}};
 const mic=p=>{const g=p.kit=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.2,8),mat('#17161a')));const h=new THREE.Mesh(new THREE.SphereGeometry(.038,12,8),mat('#c8432f'));h.position.y=.12;g.add(h);g.position.set(-.16,1.2,.36);g.rotation.x=.5;p.root.add(g);p.pose=(b,q)=>{if(!b.LUpperArm)return;const d=(x,yy,z)=>V(x,yy,z).normalize().applyAxisAngle(V(0,1,0),q.yaw);q.aim('RUpperArm','RForearm',d(-.1,-.8,.45));q.aim('RForearm','RHand',d(.05,.1,1))}};
-const go=(p,x,z,v,dt)=>{p.dg=(p.dg||0)-dt;const y=Math.atan2(x-p.pos.x,z-p.pos.z)+(p.dg>0?p.ds:0);p.yaw+=angd(p.yaw,y)*Math.min(1,dt*7);const f=p.fwd();if(p.move(f.x*v,f.z*v,dt)&&p.dg<=0){p.dg=.9;p.ds=Math.random()<.5?1.3:-1.3}p.locomote(v)};
+export const go=(p,x,z,v,dt)=>{p.dg=(p.dg||0)-dt;const y=Math.atan2(x-p.pos.x,z-p.pos.z)+(p.dg>0?p.ds:0);p.yaw+=angd(p.yaw,y)*Math.min(1,dt*7);const f=p.fwd();if(p.move(f.x*v,f.z*v,dt)&&p.dg<=0){p.dg=.9;p.ds=Math.random()<.5?1.3:-1.3}p.locomote(v)};
 
 export class Double{
  constructor(){this.fans=[];this.paps=[];this.rep=null;this.lk=null;this.T=0;this.fT=14;this.pT=34;this.rT=30;this.dec=45;this.seen=[];this.el=document.querySelector('#dbl')}

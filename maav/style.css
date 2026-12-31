@@ -73,3 +73,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .fates{max-width:640px;display:grid;gap:14px;text-align:right}.fates h3{font-size:44px;text-align:center}.fates p{font-size:clamp(16px,2.2vw,20px);font-weight:400;min-height:0;color:#f4e9ee;line-height:1.45}.fates b{display:block;color:var(--hot)}.fates .cta{justify-self:center}
 #dbl{font-size:14px;font-weight:700;margin:2px 0 0;opacity:.92}#dbl.l1{color:#ffd9a0}#dbl.l2{color:#ffb53a}#dbl.l3{color:#ff7a6a}#dbl.k{animation:bl .5s steps(2) infinite}
 .dl{display:grid;gap:7px;padding:4px 0 14px}.dl>b{font-size:20px}.dl small{line-height:1.4}
+#nit{display:block;height:8px;width:150px;margin:5px 0 0 auto;background:rgba(20,8,26,.7);border-radius:5px;overflow:hidden;direction:ltr}#nit[hidden]{display:none}#spd #nit b{display:block;height:100%;font-size:0;background:#4ab8ff}#spd #nit.go b{background:#c8f0ff}#spd #nit.dry b{background:#7a6a80}
+#tb [data-k=_nit]{grid-column:3}.tch #spd{top:calc(var(--safe-t) + 118px)}
+@media(orientation:portrait){#sheet.low{align-items:end;place-items:end stretch}#sheet.low>div{max-height:50vh;overflow:auto;margin:0}}
