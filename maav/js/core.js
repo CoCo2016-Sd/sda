@@ -43,7 +43,7 @@ export const floors=[];export const addFloor=(x0,z0,x1,z1,y,o={})=>{const f={x0,
 
 /* ---------- שמירה ---------- */
 const KEY='maav-double-life-v1';
-export const fresh=()=>({v:1,ch:0,step:0,max:0,money:4500,outfit:'casual',outfits:['casual','thief'],cars:['ferrari'],car:'ferrari',homes:['pent'],home:'pent',rel:{noa:50,omer:50,daniel:20,romi:0,zoe:40},sus:0,flags:{},side:{},cats:[],best:{},msgs:[],calls:{},news:[],hour:19.2,day:1,weather:'clear',px:null,pz:null,fans:120,heists:0,time:0,done:false});
+export const fresh=()=>({v:1,ch:0,step:0,max:0,money:4500,outfit:'casual',outfits:['casual','thief'],cars:['ferrari'],car:'ferrari',homes:['pent'],home:'pent',picks:{},rel:{noa:50,omer:50,daniel:20,romi:0,zoe:40},sus:0,flags:{},side:{},cats:[],best:{},msgs:[],calls:{},news:[],hour:19.2,day:1,weather:'clear',px:null,pz:null,fans:120,heists:0,time:0,done:false});
 export let S=fresh();export const setS=s=>{S=Object.assign(fresh(),s);S.rel={...fresh().rel,...S.rel};return S};
 export const store={load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}},
  cfg(w){try{if(w)localStorage.setItem(KEY+'-cfg',JSON.stringify(G.settings));else Object.assign(G.settings,JSON.parse(localStorage.getItem(KEY+'-cfg'))||{})}catch(e){}}};

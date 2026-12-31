@@ -28,7 +28,7 @@ export class Person{
  face(x,z,k=9,dt=.016){this.yaw+=angd(this.yaw,Math.atan2(x-this.pos.x,z-this.pos.z))*(1-Math.exp(-k*dt))}
  /* תנועה עם התנגשות וגובה קרקע */
  move(vx,vz,dt){const n=Math.max(1,Math.ceil(Math.hypot(vx,vz)*dt/.25));let hit=null;for(let i=0;i<n;i++){this.pos.x+=vx*dt/n;this.pos.z+=vz*dt/n;hit=Col.push(this.pos,this.r,this.pos.y,1.7)||hit}const f=W.floorAt(this.pos.x,this.pos.z,this.pos.y);if(this.pos.y>f+.02&&this.vy<=0&&this.pos.y-f<.55&&!this.jumping){this.pos.y=damp(this.pos.y,f,18,dt);this.vy=0;this.gnd=true}else{this.vy-=17*dt;this.pos.y+=this.vy*dt;this.gnd=false;if(this.pos.y<=f){this.pos.y=f;if(this.vy<-13)this.fall?.(-this.vy);this.vy=0;this.gnd=true;this.jumping=false}}return hit}
- remove(){this.dead=true;G.scene.remove(this.root);this.mx?.stopAllAction();this.tag?.remove?.()}}
+ remove(){this.dead=true;this.root.removeFromParent();this.mx?.stopAllAction();this.tag?.remove?.()}}
 
 /* ---------- השחקנית ---------- */
 export class Player extends Person{constructor(){super(FITS[S.outfit].m,{g:'f'});this.hp=100;this.sta=1;this.fit()}
