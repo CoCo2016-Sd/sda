@@ -45,5 +45,25 @@ export const floors=[];export const addFloor=(x0,z0,x1,z1,y,o={})=>{const f={x0,
 const KEY='maav-double-life-v1';
 export const fresh=()=>({v:1,ch:0,step:0,max:0,money:4500,outfit:'casual',outfits:['casual','thief'],cars:['ferrari'],car:'ferrari',homes:['pent'],home:'pent',picks:{},rel:{noa:50,omer:50,daniel:20,romi:0,zoe:40},sus:0,flags:{},side:{},cats:[],best:{},msgs:[],calls:{},news:[],hour:19.2,day:1,weather:'clear',px:null,pz:null,fans:120,heists:0,time:0,done:false});
 export let S=fresh();export const setS=s=>{S=Object.assign(fresh(),s);S.rel={...fresh().rel,...S.rel};return S};
-export const store={load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}},
+export const store={mem:null,
+ raw(){let r=null;try{r=localStorage.getItem(KEY)}catch(e){}return r||this.mem},
+ load(){try{return JSON.parse(this.raw())}catch(e){return null}},
+ put(r){this.mem=r;try{localStorage.setItem(KEY,r);return true}catch(e){return false}},
+ save(){S.at=Date.now();const ok=this.put(JSON.stringify(S));cloud.push();return ok||cloud.on},
  cfg(w){try{if(w)localStorage.setItem(KEY+'-cfg',JSON.stringify(G.settings));else Object.assign(G.settings,JSON.parse(localStorage.getItem(KEY+'-cfg'))||{})}catch(e){}}};
+
+/* ---------- שמירה בחשבון ----------
+   עותק פרטי של ההתקדמות אצל מי שמחובר לחשבון, כדי שהיא תחזור גם אחרי יציאה מלאה או במכשיר אחר.
+   לא כותבים לפני שהתקבלה תשובה ראשונה, כדי שמשחק חדש לא ידרוס התקדמות שעוד לא נטענה. */
+export const cloud={on:false,ok:false,pend:null,ref:null,sent:null,busy:false,last:0,tm:0,gap:8000,
+ async start(){const first=new Promise(r=>this.got=r);this.first=first;try{const C=window.claude;if(!C?.use)return this.got();const [db,user]=await Promise.all([C.use('db'),C.use('user')]);const id=db&&user?await user.id():null;if(!id)return this.got();
+  this.ref=db.doc('data/users/'+id+'/save');this.ref.onSnapshot(s=>{if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;this.take(s.exists?s.data():null)},()=>{this.on=false;this.ref=null;this.got()})}catch(e){this.got()}},
+ take(d){let v=null;try{v=d&&JSON.parse(d.save)}catch(e){}if(v&&!Number.isInteger(v.ch))v=null;const mine=store.load(),was=this.on;this.on=true;
+  if(v&&(v.at||0)>(mine?.at||0)){if(G.mode=='play'){this.pend=d.save;G.ui?.toast('כדי להמשיך ממנה: הפסקה, לתפריט הראשי, המשך משחק','נמצאה התקדמות חדשה יותר בחשבון שלך')}else{store.put(d.save);this.sent=d.save;if(G.mode=='menu')G.ui.refresh()}}
+  else if(v&&!was&&G.mode=='play'&&!this.base){this.pend=d.save;G.ui?.toast('כדי להמשיך ממנה: הפסקה, לתפריט הראשי, המשך משחק','נמצאה התקדמות שמורה בחשבון שלך')}
+  else{if(v)this.sent=d.save;if(mine&&store.raw()!=this.sent)this.push()}
+  this.got()},
+ /* חזרה לתפריט: אם חיכתה התקדמות מהחשבון, היא נכנסת עכשיו */
+ adopt(){if(!this.pend)return;store.put(this.pend);this.sent=this.pend;this.pend=null},
+ push(now){if(!this.ref||!this.on||this.pend||this.busy)return;clearTimeout(this.tm);const w=now?0:this.gap-(Date.now()-this.last);if(w>0){this.tm=setTimeout(()=>this.push(1),w);return}
+  const r=store.raw();if(!r||r==this.sent)return;this.busy=true;this.last=Date.now();this.ref.set({save:r}).then(()=>{this.sent=r;this.ok=true},e=>{this.ok=false;if(/invalid_argument|revoked|not_granted|quota|capability/.test(e?.code))this.ref=null}).then(()=>{this.busy=false;if(this.ref&&store.raw()!=r||this.ref&&!this.ok)this.push()})}};
