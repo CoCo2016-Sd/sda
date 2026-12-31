@@ -15,7 +15,7 @@ export function lane(c,tx,tz,dt,vm){const a=c.ln=c.ln||{T:0};a.T-=dt;if(a.T<=0||
  const P=a.P;let u,l,t,q,p,sw,o1;for(;;){if(a.i>=P.length)return Math.hypot(P.at(-1)[0]-c.pos.x,P.at(-1)[1]-c.pos.z)<26;q=P[a.i-1];p=P[a.i];l=Math.hypot(p[0]-q[0],p[1]-q[1])||.01;u=[(p[0]-q[0])/l,(p[1]-q[1])/l];t=(c.pos.x-q[0])*u[0]+(c.pos.z-q[1])*u[1];o1=wOf(q,p);const n=P[a.i+1];if(!n){sw=4;break}const m=Math.hypot(n[0]-p[0],n[1]-p[1])||.01,k=((n[0]-p[0])*-u[1]+(n[1]-p[1])*u[0])/m,o2=wOf(p,n);sw=k>.5?o2+6.5:k<-.5?Math.max(1.5,7-o2):0;if(l-t<sw+.01){a.i++;continue}if(sw)vm=Math.min(vm,6.5+Math.max(0,l-t-sw)*.42);break}
  if(!P[a.i+1]){if(l-t<sw+3)return true;vm=Math.min(vm,4+Math.max(0,l-t-sw)*.5)}
  const g=Math.min(l+4,t+7+Math.abs(c.v)*.45),gx=q[0]+u[0]*g-u[1]*o1,gz=q[1]+u[1]*g+u[0]*o1,e=angd(c.yaw,Math.atan2(gx-c.pos.x,gz-c.pos.z));if(Math.abs(e)>.35)vm=Math.min(vm,7);
- a.st=Math.abs(c.v)<.6&&vm>2?(a.st||0)+dt:0;if(a.st>1.6){a.st=0;a.rv=1.2}if(a.rv>0){a.rv-=dt;c.drive(dt,-.6,-Math.sign(e)*.8,0);return false}
+ a.st=Math.abs(c.v)<.6&&vm>2?(a.st||0)+dt:0;if(a.st>1.6){a.st=0;a.rv=1.2}/* מול רכב שבא ממול, מחוץ לנתיב: אף אחד לא יזוז. נסוגים וחוזרים לנתיב */const off=Math.abs((c.pos.x-q[0])*-u[1]+(c.pos.z-q[1])*u[0]-o1);a.bl=Math.abs(c.v)<.6&&vm<=2?(a.bl||0)+dt:0;if(a.bl>(off>1.8?2.5:14)){a.bl=0;a.rv=1.9}if(a.rv>0){a.rv-=dt;c.drive(dt,-.6,-Math.sign(e)*.8,0);return false}
  c.drive(dt,c.v<vm?1:c.v>vm+1.5?-1:0,clamp(e*2.4,-1,1),0);return false}
 
 /* ---------- לוחמים: שוטרים, אנשיה של רומי ושומרים ---------- */
