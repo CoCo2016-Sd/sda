@@ -19,11 +19,12 @@ export const rrect=(x0,z0,x1,z1,r,cs=[1,1,1,1],n=6)=>{const P=[];[[x1,z1,0],[x0,
 /* חומר הבניינים: מערך מרקמים, זכוכית מחזירה אור וחלונות שנדלקים בלילה.
    מקרוב החלונות שקועים בקיר, ומאחורי הזכוכית יש חדר אמיתי לעין: רצפה, קירות, מנורה, מדפים ובובות תצוגה */
 export const HQ={value:1};
-export function facadeMat(arr,U){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:0});m.onBeforeCompile=s=>{s.uniforms.uA={value:arr};s.uniforms.uNight=U.night;s.uniforms.uWet=U.wet;s.uniforms.uHQ=HQ;
+export function facadeMat(arr,U){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:0});m.onBeforeCompile=s=>{s.uniforms.uA={value:arr};s.uniforms.uR={value:arr.relief};s.uniforms.uG={value:arr.grain};s.uniforms.uNight=U.night;s.uniforms.uWet=U.wet;s.uniforms.uHQ=HQ;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float layer;varying float vL;varying vec2 vU;varying vec3 vWP,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=layer;vU=uv;vWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- precision highp sampler2DArray;uniform sampler2DArray uA;uniform float uNight,uWet,uHQ;varying float vL;varying vec2 vU;varying vec3 vWP,vWN;float gls,near1,shopL,rvl;vec3 rayT,roomC;
+ precision highp sampler2DArray;uniform sampler2DArray uA,uR;uniform sampler2D uG;vec4 rl;vec2 gN;float pb;float vn2(vec2 p);uniform float uNight,uWet,uHQ;varying float vL;varying vec2 vU;varying vec3 vWP,vWN;float gls,near1,shopL,rvl;vec3 rayT,roomC;
  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+ float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
  float bx2(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return 1.-smoothstep(-.004,.012,max(d.x,d.y));}
  vec3 pal(float h){vec3 c=.5+.42*cos(6.283*(h+vec3(0.,.33,.67)));float g=fract(h*13.7);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.25+.45*g);return c*mix(.45,1.1,fract(h*7.3))*vec3(1.05,1.,.92);}
  /* חיתוך של קרן עם קופסת החדר. יחידות: תא חלון אחד */
@@ -40,11 +41,16 @@ export function facadeMat(arr,U){const m=new THREE.MeshStandardMaterial({vertexC
  vec3 wN=normalize(vWN),wV=vWP-cameraPosition;float wd=length(wV);wV/=max(wd,1e-3);near1=(ly>.5&&ly!=10.&&abs(wN.y)<.5)?uHQ*(1.-smoothstep(70.,130.,wd)):0.;rayT=vec3(dot(wV,vec3(-wN.z,0.,wN.x)),wV.y,max(-dot(wV,wN),.12));
  if(near1>0.){vec2 dx=dFdx(vU),dy=dFdy(vU);float dep=shopL>.5?.2:(ly==3.||ly==4.||ly==9.)?.05:.17;vec2 uP=vU+rayT.xy/rayT.z*dep/12.8;vec4 tP=textureGrad(uA,vec3(uP,ly),dx,dy);float in1=smoothstep(.3,.7,tA.a);rvl=in1*(1.-smoothstep(.3,.7,tP.a))*(1.-smoothstep(18.,60.,wd));tA.rgb=mix(tA.rgb,tP.rgb,in1*(1.-smoothstep(18.,60.,wd)));tA.rgb=mix(tA.rgb,vec3(.42,.4,.37),rvl*.75);gls*=1.-rvl;
   if(gls>.05){vec3 d=vec3(rayT.x,rayT.y*(shopL>.5?.8:1.),rayT.z);d/=d.z;vec2 cc=vU*4.;if(shopL>.5)roomC=room(vec2(fract(vU.x)*4.,fract(cc.y)),floor(vec2(vU.x,cc.y))+ly,d,4.,1.7,1.);else roomC=room(fract(cc),floor(cc)+ly*7.13,d,1.,1.5,0.);}}
+
+ /* PBR: תבליט מיושר לציור, גרגר טיח או סיתות אבן מקרוב, ופסי גשם ולכלוך */
+ pb=uHQ*(1.-smoothstep(90.,150.,wd));rl=vec4(.5,.5,1.,.88);gN=vec2(0.);vec2 dxu=dFdx(vU),dyu=dFdy(vU);bool side1=abs(wN.y)<.5;vec2 wq=side1?vec2(dot(vWP.xz,vec2(-wN.z,wN.x)),vWP.y):vec2(vWP.x,-vWP.z);vec2 wx=dFdx(wq),wy=dFdy(wq);
+ /* זכוכית חלקה: אין מה לחשב */if(gls>.97)pb=0.;if(pb>0.){if(side1)rl=textureGrad(uR,vec3(vU,ly),dxu,dyu);float gf=(1.-smoothstep(9.,32.,wd));if(gf>0.){vec4 g=textureGrad(uG,wq*.55,wx*.55,wy*.55);gN=((ly==6.?g.ba:g.rg)*2.-1.)*gf*(ly==6.?.8:.36);}
+  float op=1.-gls;tA.rgb*=mix(1.,rl.b,op*pb);if(side1){float stn=vn2(vec2(wq.x*1.1+wq.y*.06,wq.y*.13));tA.rgb*=mix(vec3(1.),mix(vec3(.84,.81,.76),vec3(1.06),smoothstep(.2,.68,stn)),op*pb);}else tA.rgb*=mix(1.,.86+.24*vn2(wq*.4),pb);}
  float gnd=vWP.y>-5.&&abs(wN.y)<.5?mix(.66,1.,smoothstep(.1,2.2,vWP.y)):1.;
  diffuseColor.rgb*=tA.rgb*gnd*mix(1.,mix(1.05,.16,near1*shopL),gls);`)
- .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness-uWet*.25,.07,gls*step(.5,ly)*(shopL>.5?mix(.55,1.,near1):1.));')
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,rl.a,pb)-uWet*.25,.07,gls*step(.5,ly)*(shopL>.5?mix(.55,1.,near1):1.));')
  .replace('#include <metalnessmap_fragment>','float metalnessFactor=gls*(ly==3.||ly==4.?.75:mix(.45,.1,near1*shopL));')
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- if(uHQ>.5&&near1>.0){float hb=dot(tA.rgb,vec3(.33))*(1.-gls)*.035*(1.-smoothstep(12.,45.,wd));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(clamp(dFdx(hb),-.004,.004)*r1+clamp(dFdy(hb),-.004,.004)*r2);normal=normalize(abs(dt)*normal-gr);}`)
+ if(pb>0.){vec2 q=(rl.rg*2.-1.)*1.15*(1.-smoothstep(.3,.9,gls))+gN*(1.-gls);q*=pb;vec3 T1=side1?vec3(-wN.z,0.,wN.x):vec3(1.,0.,0.),B1=side1?vec3(0.,1.,0.):vec3(0.,0.,-1.);normal=normalize((viewMatrix*vec4(normalize(wN+T1*q.x+B1*q.y),0.)).xyz);}`)
  .replace('#include <emissivemap_fragment>',`{vec2 ce=floor(vU*4.);float hh=h21(ce+ly*7.13);float shop=shopL;float dens=ly==3.||ly==4.||ly==9.?.36:.44;float lit=max(step(1.-dens*uNight,hh),shop*step(.08,uNight));vec2 f=fract(vU*4.);vec3 wc=mix(vec3(1.,.66,.34),vec3(1.,.86,.66),fract(hh*17.));wc=mix(wc,vec3(.62,.8,1.),step(.86,fract(hh*31.)));float gr=mix(.55,1.15,f.y);vec3 flat1=shop>.5?tA.rgb*4.2:vec3(mix(.35,1.15,fract(hh*53.)));vec3 in2=roomC*(shop>.5?1.25:mix(.7,1.9,fract(hh*53.)));totalEmissiveRadiance+=wc*gls*lit*uNight*mix(flat1*gr,in2,near1);
  /* ביום רואים פנימה רק מקרוב, ופחות בזווית חדה */float fr=pow(1.-clamp(rayT.z,0.,1.),3.);totalEmissiveRadiance+=roomC*gls*near1*(1.-uNight)*(1.-fr*.8)*(shop>.5?.42:(ly==3.||ly==4.)?.05:.13);}`)};return m}
