@@ -1,6 +1,6 @@
 /* זוהר בלילה (Emissive Bloom): כל מה שמאיר בעצמו – פנסים, שלטים, חלונות, רמזורים ואורות רכב – זוהר אל החושך שסביבו.
    באיכות גבוהה זה נעשה על תמונת HDR (tune). בטלפון יש גרסה קלה: מעתיקים את התמונה, מקטינים, מטשטשים ומוסיפים */
-import {THREE,G} from './core.js';
+import {THREE,G} from './core.js';import {rays,sunK} from './beams.js';
 const N={value:0};
 /* הסף בלילה לפי הערוץ החזק ביותר, אחרת אור אדום וכחול לא היו זוהרים. התקרה מונעת מחלון ראווה קרוב לסנוור */
 export function tune(b){const m=b.materialHighPassFilter;m.uniforms.uN=N;m.fragmentShader=m.fragmentShader.replace('void main() {','uniform float uN;\nvoid main() {').replace(/float v = [^;]+;/,'float mx=max(texel.r,max(texel.g,texel.b));float v=mix(dot(texel.rgb,vec3(.2126,.7152,.0722)),mx*.92,uN);texel.rgb*=mix(1.,min(1.,2.6/max(mx,.001)),uN);');m.needsUpdate=true}
@@ -16,7 +16,9 @@ function make(w,h){src?.dispose();D.forEach(r=>r.dispose());src=new THREE.Frameb
  mU=mk(four+'void main(){gl_FragColor=vec4((f(vec2(-1.))+f(vec2(1.,-1.))+f(vec2(-1.,1.))+f(vec2(1.))+2.*(f(vec2(1.,0.))+f(vec2(-1.,0.))+f(vec2(0.,1.))+f(vec2(0.,-1.)))+4.*f(vec2(0.)))/16.,1.);}',{}, {blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,transparent:true});
  mO=mk('uniform float k;void main(){vec3 c=texture2D(t,u).rgb*k;/* חישוב באור אמיתי ואז חזרה לצבעי מסך */c=pow(c/(1.+c*2.5),vec3(.4545));gl_FragColor=vec4(max(c-.06,0.),1.);}',{k:{value:0}},{blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcColorFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,transparent:true})}
 export const glow={on:true};
-export function lite(ren){const k=G.zone?(G.zone.club?.8:G.zone.pent?G.night*.35:0):G.night;if(!glow.on||G.capt||k<.06)return;ren.getDrawingBufferSize(sz);if(!src||src.image.width!=sz.x||src.image.height!=sz.y)make(sz.x,sz.y);
- ren.copyFramebufferToTexture(src);const ac=ren.autoClear;ren.autoClear=false;const go=(m,t,w,h,s,to)=>{m.uniforms.t.value=t;m.uniforms.p.value.set(s/w,s/h);q.material=m;ren.setRenderTarget(to);ren.render(sc,cm)};
+let had=false;function grab(ren){ren.getDrawingBufferSize(sz);if(!src||src.image.width!=sz.x||src.image.height!=sz.y)make(sz.x,sz.y);if(!had)ren.copyFramebufferToTexture(src);had=true;return src}
+/* קרני השמש בטלפון, על אותה תמונה מועתקת */
+export function liteRays(ren,cam){had=false;if(!glow.on||sunK(cam)<.02)return;const t=grab(ren);rays(ren,cam,t,null,sz.x,sz.y,false)}
+export function lite(ren){const k=G.zone?(G.zone.club?.8:G.zone.pent?G.night*.35:0):G.night;if(!glow.on||G.capt||k<.06)return;grab(ren);const ac=ren.autoClear;ren.autoClear=false;const go=(m,t,w,h,s,to)=>{m.uniforms.t.value=t;m.uniforms.p.value.set(s/w,s/h);q.material=m;ren.setRenderTarget(to);ren.render(sc,cm)};
  go(mB,src,sz.x,sz.y,1,D[0]);for(let i=1;i<4;i++)go(mD,D[i-1].texture,D[i-1].width,D[i-1].height,1,D[i]);for(let i=3;i>0;i--)go(mU,D[i].texture,D[i].width,D[i].height,1,D[i-1]);
  mO.uniforms.k.value=k*.55;go(mO,D[0].texture,1,1,0,null);ren.autoClear=ac}
