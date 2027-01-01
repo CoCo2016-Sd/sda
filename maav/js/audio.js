@@ -36,6 +36,9 @@ class Audio_{constructor(){this.st=0;this.want=null;this.i=0}
  horn(p){const d=p?p.distanceTo(G.focus):0,k=clamp(1-d/70)*.14;if(k<.01)return;for(const f of[392,494])this.tone(f,.35,k,'sawtooth')}thunder(){this.hit(90,2.6,.9,'lowpass');this.hit(300,.8,.25,'lowpass')}
  shutter(){this.hit(6000,.03,.4,'highpass');this.hit(3000,.05,.3,'highpass',C&&C.currentTime+.07)}alarm(){for(let i=0;i<6;i++)this.tone(i%2?880:660,.22,.12,'square',C&&C.currentTime+i*.24)}
  sting(){if(!C)return;const t=C.currentTime;for(const n of[33,45,52,57])this.tone(NOTE(n),2.6,.16,'sawtooth',t,mus);this.hit(120,1.6,.7,'lowpass',t,mus)}
+ /* שיר מוקלט: טעינה, ניגון ושעון מדויק לסרטון */
+ async load(u){this.start();const r=await fetch(u);if(!r.ok||!C)return null;return C.decodeAudioData(await r.arrayBuffer())}
+ song(b){if(!C||!b)return null;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=G.settings.mus*.95;s.connect(g);g.connect(C.destination);const t0=C.currentTime+.06;s.start(t0);return{at:()=>C.state=='running'?C.currentTime-t0:null,stop(d=.3){const t=C.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+d);try{s.stop(t+d)}catch(e){}}}}
  win(){if(!C)return;const t=C.currentTime;[57,60,64,69,72,76].forEach((n,i)=>{const g=this.tone(NOTE(n),1.5-.1*i,.13,'triangle',t+i*.11,mus);g?.connect(rev)});this.tone(NOTE(33),1.8,.25,'sine',t,mus)}
  /* ---- סיקוונסר ---- */
  track(){if(this.force)return this.force;if(G.mode=='menu')return'menu';if(G.mode!='play')return null;if(G.wanted>=2&&!G.cut)return'chase';if(this.want)return this.want;if(G.zone?.club)return'club';if(G.veh)return this.st<3?'s'+this.st:null;if(G.zone?.id=='studio')return'glam';if(G.zone?.pent)return's2';return null}

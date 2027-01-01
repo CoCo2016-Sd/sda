@@ -207,4 +207,4 @@ export function phase(){const t=G.t%26;return t<11?{ns:2,ew:0}:t<13?{ns:1,ew:0}:
 export function tick(dt){U.time.value+=dt;const n=U.night.value;const H=U.hdr.value;M.lampE.emissiveIntensity=n*(H?15:5);M.tl.color.setScalar(1+H*n*2.6);M.pool.opacity=n*.62;for(const p of POOLS)p.visible=n>.02;M.halo.opacity=n*(H?.5:.85);M.sign.emissiveIntensity=n*.8;for(const m of BIG)m.emissiveIntensity=.12+n*.9;for(const f of TL)f()}
 
 /* מה שמודול חיפה צריך כדי לבנות עיר שנייה באותם כלים */
-export const KIT={get k(){return kit},put,marks,street,apartment,tower,hotel,lights,flush,zcF,xcF,L,texts,sg:()=>signG,reset(){signG=[]}};
+export const KIT={get k(){return kit},get defs(){return defs},put,marks,street,apartment,tower,hotel,lights,flush,zcF,xcF,L,texts,sg:()=>signG,reset(){signG=[]}};
