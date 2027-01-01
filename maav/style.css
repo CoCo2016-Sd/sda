@@ -86,3 +86,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .trav{position:fixed;inset:auto 0 46%;text-align:center;z-index:21;color:#ffe6c8;font:700 26px Heebo,Arial;pointer-events:none}
 
 .s3{position:fixed;inset:0;z-index:25;pointer-events:none;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;color:#fff6ea;transition:opacity .4s;text-shadow:0 4px 30px rgba(0,0,0,.75)}.s3 small{font-size:clamp(18px,2.6vw,28px);font-weight:700}.s3 h2{font:700 clamp(90px,17vw,210px)/.85 Karantina,Heebo;color:#ffc94d}.s3 h3{font:700 clamp(60px,11vw,130px)/.9 Karantina,Heebo}.s3 b{margin-top:14px;font-size:clamp(22px,3vw,34px)}
+
+/* נשקים: גלגל, כוונת ותחמושת */
+#wheel{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:radial-gradient(circle,rgba(20,7,28,.25),rgba(20,7,28,.72) 75%);touch-action:none}#wheel[hidden],#gun[hidden]{display:none}
+#wheel svg{width:min(560px,92vw,92vh);grid-area:1/1;overflow:visible;direction:rtl}#wheel g[data-g]{cursor:pointer}#wheel path{fill:#fff6ea}#wheel g[data-g]>path{fill:rgba(29,15,36,.82);stroke:rgba(255,246,234,.3);stroke-width:1.5;transition:fill .12s}#wheel g.on>path{fill:#c8432f;stroke:#ffd9a0}#wheel text{fill:#fff6ea;font:700 15px Heebo,Arial;text-anchor:middle}#wheel .nm{font-size:13px;opacity:.7}#wheel .no{opacity:.45}
+#wheel p{grid-area:1/1;margin:0;pointer-events:none;text-align:center;width:min(150px,24vw);font-weight:700;font-size:16px;direction:rtl}#wheel p b{display:block;font:700 34px/1 Karantina,Heebo}
+#gun{position:absolute;right:var(--safe-r);bottom:var(--safe-b);display:grid;justify-items:end;gap:2px}#gun svg{width:104px;height:38px;fill:#fff6ea;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}#gun b{font:700 46px/.8 Karantina,Heebo;direction:ltr}#gun small{font-size:26px;opacity:.7}#gun span{font-size:14px;font-weight:700}
+#hud:has(#spd:not([hidden])) #gun{bottom:calc(var(--safe-b) + 120px)}
+#ret.hit{filter:brightness(1.2) sepia(1) saturate(9) hue-rotate(-40deg)}#ret.sc{box-shadow:0 0 0 2px rgba(20,7,28,.9),0 0 0 200vmax rgba(8,3,11,.94);width:min(78vw,78vh)!important;height:min(78vw,78vh)!important;border-radius:50%;margin:0!important;transform:translate(-50%,-50%);background:linear-gradient(#111,#111) 50%/1px 100% no-repeat,linear-gradient(#111,#111) 50%/100% 1px no-repeat;border:0}
+.tch #gun{bottom:auto;right:auto;left:calc(var(--safe-l) + 190px);top:var(--safe-t);justify-items:start}.tch #gun svg{width:70px;height:26px}.tch #gun b{font-size:32px}.tch #gun span{display:none}#tb [data-k=KeyB]{grid-column:3}
+@media(orientation:portrait){.tch #gun{left:var(--safe-l);top:calc(var(--safe-t) + 150px)}}

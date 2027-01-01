@@ -12,13 +12,17 @@ const hill=(x,z)=>{const d=Math.hypot((x+18)/105,(z-692)/92);return 13*(1-smooth
 export const ground=(x,z)=>{let y=0;const s=shore(z);if(x<14&&z>-885&&z<575)y=lerp(-1.9,0,clamp((x-s+8)/(22-s)));if(z>570)y+=hill(x,z);if(x<s-2)y=Math.min(y,-1.6);return y};
 /* שתי ערים באותו עולם. בכל רגע פעילה רק אחת, ורשת הרחובות מתחלפת איתה */
 const AREA={tlv:{NS:[...NS],EW:[...EW],L:null,bl:250,med:[68,891],blk:[52,960,-907,760],P:[913,-1052,762],C:[911,-1045,758],ext:null},
- hai:{NS:[[60,16,'דרך העצמאות'],[210,12,'דרך יפו'],[360,14,'המגינים'],[530,16,'שדרות הציונות']],EW:[[-4000,16,'דרך הנמל'],[-3850,12,'פל־ים'],[-3700,30,'שדרות המושבה'],[-3550,12,'נתנזון'],[-3400,14,'שוק תלפיות'],[-3250,12,'הבנקים'],[-3100,14,'בת גלים']],L:null,bl:-3700,med:[68,522],blk:[67,539,-3993,-3106],P:[545,-4066,-1892],C:[543,-4062,-1896],ext:{i:0,z:-1900}}};
+ hai:{NS:[[60,16,'דרך העצמאות'],[210,12,'דרך יפו'],[360,14,'המגינים'],[530,16,'שדרות הציונות']],EW:[[-4000,16,'דרך הנמל'],[-3850,12,'פל־ים'],[-3700,30,'שדרות המושבה'],[-3550,12,'נתנזון'],[-3400,14,'שוק תלפיות'],[-3250,12,'הבנקים'],[-3100,14,'בת גלים']],L:null,bl:-3700,med:[68,522],blk:[67,539,-3993,-3106],P:[545,-4066,-1892],C:[543,-4062,-1896],ext:{i:0,z:-1900}},
+ jer:{NS:[[2770,14,'שדרות בגין'],[2910,12,'המלך ג׳ורג׳'],[3060,12,'המלך דוד'],[3220,14,'דרך חברון']],EW:[[-8982,12,'דרך החומה'],[-8850,14,'רחוב יפו'],[-8710,30,'שדרות ממילא'],[-8580,12,'עמק רפאים'],[-8450,14,'דרך הרכבת']],L:null,bl:-8710,med:[2778,3212],blk:[2777,3213,-8976,-8457],P:[3232,-8995.5,-7192],C:[3230,-8993,-7196],ext:{i:0,z:-7200}}};
 export const AR={id:'tlv',...AREA.tlv};
 export function setArea(id){if(AR.id==id)return;AREA[AR.id].L=[...LAMPS];Object.assign(AR,AREA[id],{id});NS.splice(0,99,...AREA[id].NS);EW.splice(0,99,...AREA[id].EW);LAMPS.splice(0,9999,...(AREA[id].L||[]))}
 /* קו המים שאי אפשר לעבור */
 /* מקום ששייך לעיר שבה נמצאים עכשיו */
 export const here=p=>(p.a||'tlv')==AR.id&&(!p.s2||!!S.duo);
-export const edge=z=>AR.id=='hai'?-46:shore(z);
+export const edge=z=>AR.id=='hai'?-46:AR.id=='jer'?(z>-8430?2746:2757):shore(z);
+/* הבסיס של הצמד בכל עיר: לשם חוזרים אחרי כישלון */
+export const baseK=()=>({hai:'hhome',jer:'jhome'})[AR.id]||'warehouse';export const BASE=()=>PL[baseK()];
+export const CITY={tlv:'תל אביב',hai:'חיפה',jer:'ירושלים'};
 const inBlock=(x,z)=>{for(let i=0;i<NS.length;i++)if(Math.abs(x-NS[i][0])<NS[i][1]/2)return false;const B=AR.blk;for(const e of EW)if(Math.abs(z-e[0])<e[1]/2)return Math.abs(z-AR.bl)<5&&e[0]==AR.bl&&x>AR.med[0]&&x<AR.med[1];return x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]};
 export const onRoad=(x,z)=>AR.id=='tlv'&&x>50&&x<916&&z>-908&&z<588&&!inBlock(x,z);
 /* גובה הרצפה מתחת לנקודה */
@@ -67,7 +71,7 @@ export function cull(p,k){for(const m of chunks){const s=m.boundingSphere||m.geo
 const WHITE=['#fffdf7','#f7f1e4','#fbf6ea','#efe8d8','#f5ead2','#ffffff','#eadfca','#f3e2cc'],OLD=['#f0dcb8','#e8cfa8','#f3e6cc','#e6c7a8','#d9c6a0','#eec9b0'],SHC=['#c8432f','#2f6f8f','#e0a030','#3f7f58','#7a4a80','#d86a3a','#2c3f58'];
 let signG;function addSign(x,y,z,ry,r,w=5){const i=r.i(0,31),g=new THREE.PlaneGeometry(w,w*.25*1.05),u=g.attributes.uv,a=(i%4)/4,b=1-((i>>2)+1)/8;for(let k=0;k<4;k++)u.setXY(k,a+u.getX(k)*.25,b+.03+u.getY(k)*.065);g.rotateY(ry).translate(x,y,z);signG.push(g)}
 /* בניין מגורים אופייני: לבן, עמודים, מרפסות מעוגלות ודודי שמש */
-function apartment(b,x0,z0,x1,z1,fl,r,o={}){const w=x1-x0,d=z1-z0,old=o.old,c=r.p(old?OLD:WHITE),F=3.2,h=4+fl*F,u=r.i(0,40)/4,front=o.front;/* 0 צפון 1 דרום 2 מערב 3 מזרח */const shops=o.shops,lay=old?r.p([L.stone,L.rust]):r.p([L.bau,L.bau2,L.strip,L.bau]);const rd=!old&&r()<.55,P=rd?rrect(x0,z0,x1,z1,2.6,[r()<.6,r()<.6,r()<.6,r()<.6]):[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+function apartment(b,x0,z0,x1,z1,fl,r,o={}){const w=x1-x0,d=z1-z0,old=o.old,c=r.p(o.cols||(old?OLD:WHITE)),F=3.2,h=4+fl*F,u=r.i(0,40)/4,front=o.front;/* 0 צפון 1 דרום 2 מערב 3 מזרח */const shops=o.shops,lay=o.lay??(old?r.p([L.stone,L.rust]):r.p([L.bau,L.bau2,L.strip,L.bau]));const rd=!old&&r()<.55,P=rd?rrect(x0,z0,x1,z1,2.6,[r()<.6,r()<.6,r()<.6,r()<.6]):[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
  if(shops){b.prism(P,0,4,{layer:r()<.5?L.shop:L.shop2,color:'#fff',cap:false,u0:u,vs:.8});}
  else if(old)b.prism(P,0,4,{layer:L.plain,color:c,cap:false});
  else{const q=[x0+1.6,z0+1.6,x1-1.6,z1-1.6];b.box(...q,0,4,{layer:L.plain,color:'#ddd4c2',cap:false});for(const[a,e]of[[x0+.4,z0+.4],[x1-.4,z0+.4],[x0+.4,z1-.4],[x1-.4,z1-.4],[(x0+x1)/2,z0+.4],[(x0+x1)/2,z1-.4]])b.prism(circle(a,e,.28,8),0,4,{color:c,cap:false,smooth:true})}
