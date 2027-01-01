@@ -80,4 +80,6 @@ export function build(scene,k){const{PL,inBlock,floorAt,city,trees,lawn}=k;defs(
  sets.push({scene,l,n:L.length});return L.length}
 /* רק מה שקרוב מצויר. נקרא שלוש פעמים בשנייה, ומעדכן רק סוג שהשתנה */
 export function cull(p,k){const f=Math.min(1.15,.45+k*.55);for(const s of sets){if(!s.scene.visible)continue;for(const{im,R,cells}of s.l){let ch=false;for(const C of cells){const v=Math.hypot(C.x-p.x,C.z-p.z)<R*f+14;if(v!=C.on){C.on=v;ch=true}}if(!ch)continue;let n=0;const M=im.instanceMatrix,K=im.instanceColor;for(const C of cells)if(C.on){M.array.set(C.m,n*16);K.array.set(C.c,n*3);n+=C.c.length/3}im.count=n;im.visible=n>0;for(const[a,w]of[[M,16],[K,3]]){a.clearUpdateRanges();a.addUpdateRange(0,n*w);a.needsUpdate=true}}}}
+/* בהשתקפות בטלפון מוותרים על הפריטים הקטנים */
+export function show(back,a){if(back){for(const i of a||[])i.visible=true;return}if(a)return null;const h=[];for(const s of sets)if(s.scene.visible)for(const q of s.l)if(q.im.visible){q.im.visible=false;h.push(q.im)}return h}
 export const stat=()=>sets.map(s=>[s.n,s.l.reduce((a,q)=>a+q.im.count,0),s.l.filter(q=>q.im.visible).length,s.l.reduce((a,q)=>a+q.im.count*q.im.geometry.attributes.position.count/3e3,0)|0]);

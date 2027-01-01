@@ -81,7 +81,7 @@ export class Car{constructor(k,x,z,yaw=0,color){this.k=k;this.d=CARS[k];const s=
  get spd(){return Math.hypot(this.vx,this.vz)}
  fwd(o=tmp){return o.set(Math.sin(this.yaw),0,Math.cos(this.yaw))}
  /* t גז, s היגוי, b בלם יד */
- drive(dt,t,s,b){const d=this.d,sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);let v=this.vx*sn+this.vz*cs,l=this.vx*cs-this.vz*sn;const wet=1-W.U.wet.value*.28,sand=this.pos.x<14&&this.pos.z<570&&W.AR.id=='tlv'?.45:1,dm=this.hp<25?.55:1;
+ drive(dt,t,s,b){const d=this.d,sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);let v=this.vx*sn+this.vz*cs,l=this.vx*cs-this.vz*sn;const wet=1-W.U.rain.value*.28,sand=this.pos.x<14&&this.pos.z<570&&W.AR.id=='tlv'?.45:1,dm=this.hp<25?.55:1;
   const top=d.top*(this.boost?1.18:1)*dm;if(t>0)v+=v<-0.5?t*17*dt:d.acc*(this.boost?1.7:1)*t*Math.max(0,1-Math.pow(Math.max(0,v)/(top*sand),1.6))*dt*(sand<1?.7:1);else if(t<0)v+=v>.5?t*21*dt*wet:t*7*dt*(v>-11?1:0);else v-=Math.sign(v)*Math.min(Math.abs(v),(1.3+Math.abs(v)*.06)*dt);v-=v*Math.abs(v)*.00035*dt;
   if(b)v-=Math.sign(v)*Math.min(Math.abs(v),9*dt);const mx=lerp(.62,.1,clamp(Math.abs(v)/42));this.steer=damp(this.steer,s*mx,b?9:7,dt);const wb=this.l*.6;let yr=v/wb*Math.tan(this.steer);const lim=(b?1.75:1.25)*9.8*wet/Math.max(5,Math.abs(v))*1.35;yr=clamp(yr,-lim*1.25,lim*1.25);if(b&&Math.abs(v)>6)yr*=1.45;this.yaw+=yr*dt;this.yr=yr;
   const gr=d.grip*wet*(b?.28:1)*(t>.9&&Math.abs(v)<14&&d.acc>10?.75:1);l+=-yr*v*dt*(b?.85:.42);l*=Math.exp(-gr*dt);const s2=Math.sin(this.yaw),c2=Math.cos(this.yaw);this.vx=s2*v+c2*l;this.vz=c2*v-s2*l;this.v=v;this.lat=l;this.slip=Math.abs(l)>2.6||b&&Math.abs(v)>7;this.brk=t<0&&v>1||b;
