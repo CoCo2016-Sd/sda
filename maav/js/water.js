@@ -1,5 +1,5 @@
 /* על המים ומתחתיהם: סירה מהירה וצלילה בשונית. שני מצבי תנועה משלהם, עם מצלמה משלהם */
-import {THREE,G,S,V,clamp,lerp,damp,rand,angd,colliders as Col,store} from './core.js';
+import {THREE,G,S,V,clamp,lerp,damp,rand,angd,colliders as Col,store,dist2} from './core.js';
 import * as W from './world.js';import {PL,M} from './world.js';import {seat,unseat} from './cars.js';import {Geo,circle} from './build.js';import {live,PIER,REEF} from './eilat2.js';import {sea,PX,PZ} from './eilat.js';
 const PI=Math.PI,HP=PI/2,UP=new THREE.Vector3(0,1,0);
 /* מקום ישיבה בסירה, באותו ממשק של רכב */
@@ -38,5 +38,5 @@ export async function startDive(o={}){if(G.wet||G.lock||!live||!o.ms&&G.mis.on&&
    if(!this.ms){this.aim=pr.reduce((b,q)=>q.off||b&&Math.hypot(b.x-x,b.z-z)<=Math.hypot(q.x-x,q.z-z)?b:q,null);for(const q of pr)if(!q.off&&Math.hypot(q.x-x,q.y-y,q.z-z)<1.7){q.off=1;q.g.visible=false;this.got++;S.money+=120;G.audio.ui('cash');G.ui.toast(this.got==10?'כל הפנינים! ‎+1,500 ₪':`פנינה ${this.got} מתוך 10 · ‎+120 ₪`,'השונית');if(this.got==10)S.money+=1500}G.ui.prompt('לעלות ליבשה','E');if(I.use)this.end()}},
   cam(cam,p){chase(cam,pos,.35,4.1,clamp(p,-.7,1),RY+set.fl(x,z)+.5);if(cam.position.y>RY+1.9){cam.position.y=RY+1.9;cam.lookAt(ct)}G.sky.sun.castShadow&&0},
   stop(){A.free();C?.free();for(const q of pr)q.g.removeFromParent();set.reef.visible=false;bay.visible=true;for(const d of set.dol)d.visible=false;G.filmFog=null;G.wet=null;P.crouch=false;P.pos.set(PX+REEF[0]-4,.15,PZ+REEF[1]);G.focus.copy(P.pos);G.sky.setRange(75);G.tbtn?.()},
-  async end(){if(this.off)return;this.off=1;G.lock=true;await G.ui.fade(1,.4);if(G.wet!=this)return;this.stop();P.pos.set(PX+REEF[0]-4,.15,PZ+REEF[1]);P.yaw=-HP;P.vy=P.spd=0;P.play('idle',0);G.focus.copy(P.pos);G.sky.setRange(75);G.duo.near();G.resetCam();if(this.got)store.save();await G.ui.fade(0,.4);G.lock=false}};
+  async end(){if(this.off)return;this.off=1;G.lock=true;await G.ui.fade(1,.4);if(G.wet!=this)return;this.stop();P.pos.set(PX+REEF[0]-4,.15,PZ+REEF[1]);P.yaw=-HP;P.vy=P.spd=0;P.play('idle',0);G.focus.copy(P.pos);G.sky.setRange(75);G.duo.near();/* הרכב מחכה על הכביש ליד המזח, גם אם נסעו איתו על החול */{const c=G.ownCar,q=c&&!c.gone&&G.nearRoad(c.pos);G.carNear(q&&dist2(q.x,q.z,c.pos.x,c.pos.z)>9?0:60)}G.resetCam();if(this.got)store.save();await G.ui.fade(0,.4);G.lock=false}};
  G.wet.step(.016,{x:0,y:0});G.focus.copy(pos);G.resetCam();G.camYaw=PI;G.tbtn?.();await G.ui.fade(0,.5);G.lock=false;if(!o.ms)G.ui.toast(HELP(),'אספו פנינים');return G.wet}

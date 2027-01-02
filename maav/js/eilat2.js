@@ -3,9 +3,12 @@ import {THREE,G,S,rng,clamp,lerp,V,addFloor,colliders as Col,dist2} from './core
 import * as W from './world.js';import {M,KIT,LAMPS,PL,addSign2} from './world.js';import {Geo,circle} from './build.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {build,sand,land,sh,wc,sea,rw,PX,PZ} from './eilat.js';
 const PI=Math.PI,HP=PI/2,P=(x,z,n,i)=>({x:PX+x,z:PZ+z,n,i,a:'eil'});
+/* כביש החוף הוא עקומה ולא רחוב ברשת: כאן הניווט והחניה לומדים אותו */const jx=8800,jz=8951,cz=z=>clamp(z,-25,636),SIDE={
+ at(x,z){x-=PX;z-=PZ;const q=cz(z),d=Math.hypot(x-rw(q),z-q);return z<-30||x>60?null:{x:PX+rw(q),z:PZ+q,d,ax:'z',side:1,t:Math.atan((rw(q+2)-rw(q-2))/4)}},
+ path(a,b){a-=PZ;b-=PZ;const o=[],n=Math.max(1,Math.ceil(Math.abs(b-a)/20));for(let i=0;i<=n;i++){const z=lerp(a,b,i/n);o.push([PX+rw(z),PZ+z])}return o},top:PZ-25,join:[[PX+rw(-46),jz],[jx,jz]]};
 /* הגבול המערבי: בעיר עד המדרכה, ובכביש החוף עד ההר */
 /* גובה הקרקע בדיוק לפי המשולשים שמצוירים, כדי שאף רגל לא תשקע בחול */const gc=new Map,gp=(i,j)=>{const k=i*4096+j;let v=gc.get(k);if(v==null)gc.set(k,v=sand(-1100+i*15,-900+j*15));return v},mesh=(x,z)=>{const a=(x+1100)/15,b=(z+900)/15,i=Math.floor(a),j=Math.floor(b),u=a-i,w=b-j,p=gp(i,j),q=gp(i,j+1),r=gp(i+1,j+1),s=gp(i+1,j);return u+w<1?p+(s-p)*u+(q-p)*w:r+(q-r)*(1-u)+(s-r)*(1-w)};
-W.setLand('eil',(x,z)=>{x-=PX;z-=PZ;return z>-41&&z<-24&&x>-222&&x<412?.045:z<=-41&&(z>-300&&x>-222&&x<412||x>391&&x<409&&z>-620||z>-57&&x>-283)?0:z>-50&&z<645&&Math.abs(x-rw(z))<5.2?0:mesh(x,z)-.5},z=>{const l=z-PZ;return PX+(l<-60?-219:rw(l)-9)});
+W.setLand('eil',(x,z)=>{x-=PX;z-=PZ;return z>-41&&z<-24&&x>-222&&x<412?.045:z<=-41&&(z>-300&&x>-222&&x<412||x>391&&x<409&&z>-620||z>-57&&x>-283)?0:z>-50&&z<645&&Math.abs(x-rw(z))<5.2?0:mesh(x,z)-.5},z=>{const l=z-PZ;return PX+(l<-60?-219:rw(l)-9)},SIDE);
 /* מלון: x, z של החזית, רוחב, עומק, קומות, סוג */
 const HT=[[-186,-64,58,30,9,'step'],[-118,-64,54,26,13,'','#f6efe2'],[-38,-66,70,34,11,'step','#fffaf0'],[44,-64,42,26,17,'','#f3ece6'],[112,-66,76,34,10,'step'],[200,-64,40,24,14,'','#f8efe0'],[262,-66,66,32,9,'step','#fff6e8'],[340,-64,46,26,12,'']];
 export const REEF=[wc(430)+30,430],PIER=[150,sh(150)+42];
