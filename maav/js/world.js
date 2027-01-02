@@ -9,24 +9,26 @@ export const HOMES={pent:{n:'פנטהאוז מגדל הים',p:0,x:135,z:-128},j
 export const U={night:{value:0},wet:{value:0},rain:{value:0},hdr:{value:0},time:{value:0}};
 export const shore=z=>{let s=-46+13*Math.sin(z/150+1)+6*Math.sin(z/61);s=lerp(s,-108,smooth(560,660,z));s=lerp(s,-64,smooth(-850,-905,z));return s};
 const hill=(x,z)=>{const d=Math.hypot((x+18)/105,(z-692)/92);return 13*(1-smooth(.18,1,d))};
-export const ground=(x,z)=>{let y=0;const s=shore(z);if(x<14&&z>-885&&z<575)y=lerp(-1.9,0,clamp((x-s+8)/(22-s)));if(z>570)y+=hill(x,z);if(x<s-2)y=Math.min(y,-1.6);return y};
+export const ground=(x,z)=>{if(AR.g)return AR.g(x,z);let y=0;const s=shore(z);if(x<14&&z>-885&&z<575)y=lerp(-1.9,0,clamp((x-s+8)/(22-s)));if(z>570)y+=hill(x,z);if(x<s-2)y=Math.min(y,-1.6);return y};
 /* שתי ערים באותו עולם. בכל רגע פעילה רק אחת, ורשת הרחובות מתחלפת איתה */
 const AREA={tlv:{NS:[...NS],EW:[...EW],L:null,bl:250,med:[68,891],blk:[52,960,-907,760],P:[913,-1052,762],C:[911,-1045,758],ext:null},
  hai:{NS:[[60,16,'דרך העצמאות'],[210,12,'דרך יפו'],[360,14,'המגינים'],[530,16,'שדרות הציונות']],EW:[[-4000,16,'דרך הנמל'],[-3850,12,'פל־ים'],[-3700,30,'שדרות המושבה'],[-3550,12,'נתנזון'],[-3400,14,'שוק תלפיות'],[-3250,12,'הבנקים'],[-3100,14,'בת גלים']],L:null,bl:-3700,med:[68,522],blk:[67,539,-3993,-3106],P:[545,-4066,-1892],C:[543,-4062,-1896],ext:{i:0,z:-1900}},
- jer:{NS:[[2770,14,'שדרות בגין'],[2910,12,'המלך ג׳ורג׳'],[3060,12,'המלך דוד'],[3220,14,'דרך חברון']],EW:[[-8982,12,'דרך החומה'],[-8850,14,'רחוב יפו'],[-8710,30,'שדרות ממילא'],[-8580,12,'עמק רפאים'],[-8450,14,'דרך הרכבת']],L:null,bl:-8710,med:[2778,3212],blk:[2777,3213,-8976,-8457],P:[3232,-8995.5,-7192],C:[3230,-8993,-7196],ext:{i:0,z:-7200}}};
+ jer:{NS:[[2770,14,'שדרות בגין'],[2910,12,'המלך ג׳ורג׳'],[3060,12,'המלך דוד'],[3220,14,'דרך חברון']],EW:[[-8982,12,'דרך החומה'],[-8850,14,'רחוב יפו'],[-8710,30,'שדרות ממילא'],[-8580,12,'עמק רפאים'],[-8450,14,'דרך הרכבת']],L:null,bl:-8710,med:[2778,3212],blk:[2777,3213,-8976,-8457],P:[3232,-8995.5,-7192],C:[3230,-8993,-7196],ext:{i:0,z:-7200}},
+ eil:{NS:[[8800,16,'שדרות הערבה'],[8950,12,'דרך הלגונה'],[9100,12,'האלמוג'],[9250,12,'הדולפין'],[9400,14,'כביש 90']],EW:[[8710,12,'הרי אדום'],[8830,12,'דרך הדקל'],[8951,16,'שדרות התמרים']],L:null,bl:1,med:[0,0],blk:[8807,9394,8715,8944],P:[9412,8526,9640],C:[9410,8530,9636],ext:null,g:null,e:null}};
+/* אילת מביאה איתה את פני השטח ואת הגבול המערבי שלה */export const setLand=(id,g,e)=>{AREA[id].g=g;AREA[id].e=e};
 export const AR={id:'tlv',...AREA.tlv};
-export function setArea(id){if(AR.id==id)return;AREA[AR.id].L=[...LAMPS];Object.assign(AR,AREA[id],{id});NS.splice(0,99,...AREA[id].NS);EW.splice(0,99,...AREA[id].EW);LAMPS.splice(0,9999,...(AREA[id].L||[]))}
+export function setArea(id){if(AR.id==id)return;AREA[AR.id].L=[...LAMPS];Object.assign(AR,{g:null,e:null},AREA[id],{id});NS.splice(0,99,...AREA[id].NS);EW.splice(0,99,...AREA[id].EW);LAMPS.splice(0,9999,...(AREA[id].L||[]))}
 /* קו המים שאי אפשר לעבור */
 /* מקום ששייך לעיר שבה נמצאים עכשיו */
 export const here=p=>(p.a||'tlv')==AR.id&&(!p.s2||!!S.duo);
-export const edge=z=>AR.id=='hai'?-46:AR.id=='jer'?(z>-8430?2746:2757):shore(z);
+export const edge=z=>AR.e?AR.e(z):AR.id=='hai'?-46:AR.id=='jer'?(z>-8430?2746:2757):shore(z);
 /* הבסיס של הצמד בכל עיר: לשם חוזרים אחרי כישלון */
-export const baseK=()=>({hai:'hhome',jer:'jhome'})[AR.id]||'warehouse';export const BASE=()=>PL[baseK()];
-export const CITY={tlv:'תל אביב',hai:'חיפה',jer:'ירושלים'};
+export const baseK=()=>({hai:'hhome',jer:'jhome',eil:'ehome'})[AR.id]||'warehouse';export const BASE=()=>PL[baseK()];
+export const CITY={tlv:'תל אביב',hai:'חיפה',jer:'ירושלים',eil:'אילת'};
 const inBlock=(x,z)=>{for(let i=0;i<NS.length;i++)if(Math.abs(x-NS[i][0])<NS[i][1]/2)return false;const B=AR.blk;for(const e of EW)if(Math.abs(z-e[0])<e[1]/2)return Math.abs(z-AR.bl)<5&&e[0]==AR.bl&&x>AR.med[0]&&x<AR.med[1];return x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]};
 export const onRoad=(x,z)=>AR.id=='tlv'&&x>50&&x<916&&z>-908&&z<588&&!inBlock(x,z);
 /* גובה הרצפה מתחת לנקודה */
-export const floorAt=(x,z,y=99)=>{let g=-1e9;for(const f of floors){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;let h=f.y;if(f.s)h=lerp(f.s[0],f.s[1],f.ax=='x'?(x-f.x0)/(f.x1-f.x0):(z-f.z0)/(f.z1-f.z0));if(h<=y+.75&&h>g)g=h}if(y>-40){const b=ground(x,z)+(inBlock(x,z)&&z<575?.16:0);if(b>g)g=b}return g<-1e8?0:g};
+export const floorAt=(x,z,y=99)=>{let g=-1e9;for(const f of floors){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;let h=f.y;if(f.s)h=lerp(f.s[0],f.s[1],f.ax=='x'?(x-f.x0)/(f.x1-f.x0):(z-f.z0)/(f.z1-f.z0));if(h<=y+.75&&h>g)g=h}if(y>-40){const b=ground(x,z)+(inBlock(x,z)&&(z<575||AR.id=='eil')?.16:0);if(b>g)g=b}return g<-1e8?0:g};
 
 const M={};export {M};const chunks=[];
 /* מופעים: אוסף חלקים קבועים לפי אזורים, כדי שהמצלמה תצייר רק מה שקרוב */
@@ -67,7 +69,7 @@ function propDefs(){
  defs.table=[[strip(cyl(.04,.04,.74,6,0,0,0,'#333'),cyl(.42,.42,.04,12,0,.74,0,'#e8e2d6'),bx(.42,.05,.42,.75,.45,0,'#c0552e'),bx(.05,.5,.42,.96,.7,0,'#c0552e'),bx(.42,.05,.42,-.75,.45,0,'#c0552e'),bx(.05,.5,.42,-.96,.7,0,'#c0552e'),...[[.6,.17],[.6,-.17],[.92,.17],[.92,-.17],[-.6,.17],[-.6,-.17],[-.92,.17],[-.92,-.17]].map(([a,b])=>bx(.03,.45,.03,a,.22,b,'#333'))),M.prop]];
  defs.kiosk=[[strip(vcol(new THREE.CylinderGeometry(2,2,2.7,8).translate(0,1.35,0),'#2f5a4a'),vcol(new THREE.CylinderGeometry(2.9,2.9,.18,8).translate(0,2.8,0),'#24463a'),vcol(new THREE.ConeGeometry(2.4,.9,8).translate(0,3.3,0),'#2f5a4a'),vcol(new THREE.CylinderGeometry(2.03,2.03,.95,8).translate(0,1.75,0),'#ffdf9a')),M.prop]]}
 const TT=['#ffffff','#f2f4cc','#dcead2','#fbeec4','#cfe2c4','#eef6de'];
-function flush(scene){const Z=260,trees=[...(inst.tree||[]),...(inst.palm||[])],hs=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};/* גיוון בעצים: גוון וגובה לכל עץ, וחלקם פורחים. המקום לא משתנה */if(inst.tree){const bl=[],nt=[];for(const a of inst.tree){const q=hs(a[0],a[2]);a[6]=a[4]*(.9+q*.24);if(!a[5]&&a[4]<1.02&&q<.13){a[5]={tlv:'#a884f0',hai:'#9a78ea',jer:'#ffd0de'}[AR.id];bl.push(a)}else{if(!a[5])a[5]=TT[hs(a[2],a[0])*TT.length|0];nt.push(a)}}inst.tree=nt;if(bl.length)inst.bloom=bl}for(const[k,l]of Object.entries(inst)){const by={};for(const a of l){const q=Math.floor(a[0]/Z)+','+Math.floor(a[2]/Z);(by[q]=by[q]||[]).push(a)}for(const q of Object.values(by))for(const[g,m]of defs[k]){const im=new THREE.InstancedMesh(g,m,q.length),o=new THREE.Object3D(),c=new THREE.Color();q.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.rotation.y=a[3];o.scale.set(a[4],a[6],a[4]);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(a[5]&&!(k=='bloom'&&m==M.bark))im.setColorAt(i,c.set(a[5]))});im.castShadow=k!='bollard'&&k!='bike'&&k!='lid';im.receiveShadow=true;im.computeBoundingSphere();im.userData.far=/palm|tree|bloom|lamp|hut|boat/.test(k)?620:210;scene.add(im);chunks.push(im)}}for(const k in inst)delete inst[k];
+function flush(scene){const Z=260,trees=[...(inst.tree||[]),...(inst.palm||[])],hs=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};/* גיוון בעצים: גוון וגובה לכל עץ, וחלקם פורחים. המקום לא משתנה */if(inst.tree){const bl=[],nt=[];for(const a of inst.tree){const q=hs(a[0],a[2]);a[6]=a[4]*(.9+q*.24);if(!a[5]&&a[4]<1.02&&q<.13){a[5]={tlv:'#a884f0',hai:'#9a78ea',jer:'#ffd0de',eil:'#f0609a'}[AR.id];bl.push(a)}else{if(!a[5])a[5]=TT[hs(a[2],a[0])*TT.length|0];nt.push(a)}}inst.tree=nt;if(bl.length)inst.bloom=bl}for(const[k,l]of Object.entries(inst)){const by={};for(const a of l){const q=Math.floor(a[0]/Z)+','+Math.floor(a[2]/Z);(by[q]=by[q]||[]).push(a)}for(const q of Object.values(by))for(const[g,m]of defs[k]){const im=new THREE.InstancedMesh(g,m,q.length),o=new THREE.Object3D(),c=new THREE.Color();q.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.rotation.y=a[3];o.scale.set(a[4],a[6],a[4]);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(a[5]&&!(k=='bloom'&&m==M.bark))im.setColorAt(i,c.set(a[5]))});im.castShadow=k!='bollard'&&k!='bike'&&k!='lid';im.receiveShadow=true;im.computeBoundingSphere();im.userData.far=/palm|tree|bloom|lamp|hut|boat/.test(k)?620:210;scene.add(im);chunks.push(im)}}for(const k in inst)delete inst[k];
  DR.build(scene,{PL,inBlock,floorAt,city:AR.id,trees:trees.map(a=>[a[0],a[1],a[2],a[4]]),lawn:(x,z)=>AR.id=='tlv'?x<206&&x>66&&z>-256&&z<-104||z<-905||z>575:AR.id=='jer'&&z<-8864&&x>2780,cyl,bx,vcol,strip,...M.dress})}
 export const dress=DR.show;
 /* הסתרת פרטים רחוקים */
@@ -115,7 +117,7 @@ export async function buildCity(scene,say){const T={};T.road=TX.asphalt();T.pave
  await say(.3,'בונה שכונות');
  NS.forEach(([x,w],i)=>{if(i<5)for(let z=-860;z<560;z+=47)put('lid',x+(i%2?1:-1)*w*.27,0,z+(i*13)%29)});EW.forEach(([z,w],j)=>{if(w<28)for(let x=95;x<880;x+=53)put('lid',x+(j*17)%31,0,z+w*.22)});
  /* בלוקים */
- const res={'0,4':penthouse,'0,3':danBlock,'2,3':dizengoff,'4,5':azrieli,'3,5':kirya,'3,6':policeB,'2,5':studioB,'3,4':museum,'4,4':exchange,'4,6':dealer,'3,8':warehouse,'1,6':market,'1,1':villa};const paveG=[],grassG=[];const vf=(g)=>{const u=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)Math.abs(n.getY(i))>.5?u.setXY(i,p.getX(i)/7,p.getZ(i)/7):u.setXY(i,(p.getX(i)+p.getZ(i))/7,p.getY(i)/7);return g};
+ const res={...BLOCKS,'0,4':penthouse,'0,3':danBlock,'2,3':dizengoff,'4,5':azrieli,'3,5':kirya,'3,6':policeB,'2,5':studioB,'3,4':museum,'4,4':exchange,'4,6':dealer,'3,8':warehouse,'1,6':market,'1,1':villa};const paveG=[],grassG=[];const vf=(g)=>{const u=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)Math.abs(n.getY(i))>.5?u.setXY(i,p.getX(i)/7,p.getZ(i)/7):u.setXY(i,(p.getX(i)+p.getZ(i))/7,p.getY(i)/7);return g};
  const slab=(x0,z0,x1,z1,y=.16,arr=paveG)=>arr.push(vf(new THREE.BoxGeometry(x1-x0,.4,z1-z0).translate((x0+x1)/2,y-.2,(z0+z1)/2)));
  for(let i=0;i<NS.length-1;i++){for(let j=0;j<EW.length-1;j++){const x0=xc[i][1],x1=xc[i+1][0],z0=zc[j][1],z1=zc[j+1][0],r=rng(1000+i*31+j*7);slab(x0,z0,x1,z1);const b=new Geo();const f=res[i+','+j],ctx={b,r,x0,z0,x1,z1,scene,slab,paveG,grassG,plane};const done=f?f(ctx):null;if(done!==true)fill(b,r,done?.x0??x0,done?.z0??z0,done?.x1??x1,done?.z1??z1,i,j);street(r,x0,z0,x1,z1,i,j);if(b.i.length){const m=b.mesh(M.fac);m.position.y=.16;m.userData.far=1500;scene.add(m)}}await say(.3+.09*i,'בונה שכונות')}
  /* רוטשילד: שדרה ירוקה */
@@ -136,6 +138,7 @@ function street(r,x0,z0,x1,z1,i,j){DR.block(x0,z0,x1,z1);const lamp=(x,z,ry)=>{p
  for(let z=z0+8;z<z1-6;z+=11){if(r()<.62&&i>0){const X=x0+1.7;put('tree',X,.16,z,r()*6,.72+r()*.2);Col.circ(X,z,.25,0,3,{thin:1})}if(r()<.62){const X=x1-1.7;put(i==0?'tree':'tree',X,.16,z+4,r()*6,.72+r()*.2);Col.circ(X,z+4,.25,0,3,{thin:1})}if(r()<.14)put('bin',x0+2.4,.16,z+3);if(r()<.18)put('bike',x1-2.2,.16,z,r()*3);if(r()<.12)put('bench',x0+3.4,.16,z+5,Math.PI/2)}
  if(r()<.5)put('busstop',x1-2.4,.16,(z0+z1)/2+10,-Math.PI/2)}
 export const LAMPS=[];
+/* בלוקים שנבנים בקובץ אחר: האצטדיון וההיכל */export const BLOCKS={};
 /* המגדל של איירה והחניון. הפנטהאוז עצמו נבנה ב-home.js */
 function penthouse({b,r,x0,z0,x1,z1,grassG,slab}){const P=rrect(112,-196,150,-164,7,[1,1,1,1],8);b.prism(rrect(113,-195,149,-165,6,[1,1,1,1],8),0,8,{layer:L.shop2,vs:.4,cap:false,smooth:true});b.prism(P,8,117.4,{layer:L.glass,color:'#eef6f8',smooth:true});for(let y=8;y<117;y+=3.2)b.prism(rrect(111,-197,151,-163,7.6,[1,1,1,1],8),y-.16,y+.14,{color:'#fbfbf8',top:'#f0eee8',tl:0,bottom:true,smooth:true});Col.box(112,-196,150,-164,-2,117.3);
  b.slab(122,-164,140,-157,4.6,5,'#f4f2ec');for(const x of[123,139])b.box(x-.3,-158,x+.3,-157.4,0,4.6,{color:'#f4f2ec',cap:false});slab(124,-164,138,-108.4,.17);slab(68.2,-253.8,111,-107,.2,grassG);slab(151,-253.8,203.8,-146,.2,grassG);
@@ -204,7 +207,7 @@ const POOLS=[];function lights(scene,hw){const g=new THREE.PlaneGeometry(15,15).
 const BIG=[];
 /* 0 אדום, 1 כתום, 2 ירוק */
 export function phase(){const t=G.t%26;return t<11?{ns:2,ew:0}:t<13?{ns:1,ew:0}:t<24?{ns:0,ew:2}:{ns:0,ew:1}}
-export function tick(dt){U.time.value+=dt;const n=U.night.value;const H=U.hdr.value;M.lampE.emissiveIntensity=n*(H?15:5);M.tl.color.setScalar(1+H*n*2.6);M.pool.opacity=n*.62;for(const p of POOLS)p.visible=n>.02;M.halo.opacity=n*(H?.5:.85);M.sign.emissiveIntensity=n*.8;for(const m of BIG)m.emissiveIntensity=.12+n*.9;for(const f of TL)f()}
+export function tick(dt){U.time.value+=dt;const n=U.night.value;const H=U.hdr.value;M.lampE.emissiveIntensity=n*(H?15:5);M.tl.color.setScalar(1+H*n*2.6);M.pool.opacity=n*.62;for(const p of POOLS)p.visible=n>.02;M.halo.opacity=n*(H?.5:.85);M.sign.emissiveIntensity=n*.8;for(const m of BIG)m.emissiveIntensity=.12+n*.9;for(const f of TL)f(dt)}
 
 /* מה שמודול חיפה צריך כדי לבנות עיר שנייה באותם כלים */
 export const KIT={get k(){return kit},get defs(){return defs},put,marks,street,apartment,tower,hotel,lights,flush,zcF,xcF,L,texts,sg:()=>signG,reset(){signG=[]}};

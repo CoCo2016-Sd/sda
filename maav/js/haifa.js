@@ -1,5 +1,5 @@
 /* חיפה: נמל, שדרות המושבה, מורדות הכרמל, רכבל וכביש החוף. נבנית רק כשמגיעים אליה */
-import {THREE,G,rng,clamp,lerp,smooth,colliders as Col} from './core.js';
+import {sammy,romema} from './stadium.js';import {THREE,G,rng,clamp,lerp,smooth,colliders as Col} from './core.js';
 import * as W from './world.js';import {M,LAMPS,KIT,PL,addSign2} from './world.js';import {Geo,circle,rrect} from './build.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const {L,put}=KIT,lamp=(x,z,ry)=>{put('lamp',x,.05,z,ry);Col.circ(x,z,.16,0,7,{thin:1});LAMPS.push([x+Math.cos(ry)*1.65,z-Math.sin(ry)*1.65])};
 /* המקומות בחיפה. נכנסים לאותה רשימה של תל אביב, ומוצגים רק כשנמצאים כאן */
@@ -21,8 +21,8 @@ export async function buildHaifa(scene,say){const T=M.T;KIT.reset();const {plane
  const zc=KIT.zcF(),xc=KIT.xcF(),b0=new Geo(),R=rng(717);
  /* שדרת המושבה */for(let i=0;i<3;i++){const a=xc[i][1]+7,e=xc[i+1][0]-7;slab(a,GZ-5,e,GZ+5);for(let x=a+5;x<e-3;x+=8.5){put('tree',x,.16,GZ-3.4,x,1.1);put('tree',x+4,.16,GZ+3.4,x*2,1.05);Col.circ(x,GZ-3.4,.35,0,4);Col.circ(x+4,GZ+3.4,.35,0,4);put('bench',x+2,.16,GZ-2.4,0)}for(let x=a+8;x<e;x+=30)lamp(x,GZ,0)}put('kiosk',300,.16,GZ+20,0);
  for(let i=0;i<3;i++){for(let j=0;j<6;j++){const x0=xc[i][1],x1=xc[i+1][0],z0=zc[j][1],z1=zc[j+1][0],r=rng(5000+i*37+j*11),b=new Geo();slab(x0,z0,x1,z1);
-   if(i==0&&j==0){port1(b,r);fill(b,r,136,z0,x1,z1,1,j)}else if(i==0&&j==1){sail(b,x0,x1,z0,z1);fill(b,r,150,z0,x1,z1-26,1,j);colony(b,r,150,z0,x1,z1,1)}else if(j==1){fill(b,r,x0,z0,x1,z1-28,i,j);colony(b,r,x0,z0,x1,z1,1)}else if(j==2){fill(b,r,x0,z0+28,x1,z1,i?i:1,j);colony(b,r,x0,z0,x1,z1,-1)}else if(i==1&&j==4){bank(b,r);fill(b,r,268,z0,x1,z1,1,j);KIT.apartment(b,224,z0+4,264,-3352,4,r,{old:true,front:2,shops:true});KIT.apartment(b,224,-3298,264,z1-4,5,r,{front:2,shops:true})}else fill(b,r,x0,z0,x1,z1,i,j);
-   KIT.street(r,x0,z0,x1,z1,i,j);const m=b.mesh(M.fac);m.position.y=.16;m.userData.far=1500;scene.add(m)}await say?.(.3+i*.15)}
+   if(i==0&&j==0){port1(b,r);fill(b,r,136,z0,x1,z1,1,j)}else if(i==0&&j==1){sail(b,x0,x1,z0,z1);fill(b,r,150,z0,x1,z1-26,1,j);colony(b,r,150,z0,x1,z1,1)}else if(j==1){fill(b,r,x0,z0,x1,z1-28,i,j);colony(b,r,x0,z0,x1,z1,1)}else if(j==2){fill(b,r,x0,z0+28,x1,z1,i?i:1,j);colony(b,r,x0,z0,x1,z1,-1)}else if(i==2&&j==5)sammy({scene,x0,z0,x1,z1});else if(i==1&&j==5)romema({scene,x0,z0,x1,z1});else if(i==1&&j==4){bank(b,r);fill(b,r,268,z0,x1,z1,1,j);KIT.apartment(b,224,z0+4,264,-3352,4,r,{old:true,front:2,shops:true});KIT.apartment(b,224,-3298,264,z1-4,5,r,{front:2,shops:true})}else fill(b,r,x0,z0,x1,z1,i,j);
+   KIT.street(r,x0,z0,x1,z1,i,j);if(!b.i.length)continue;const m=b.mesh(M.fac);m.position.y=.16;m.userData.far=1500;scene.add(m)}await say?.(.3+i*.15)}
  for(let x=378;x<512;x+=5.4){put('stall',x,.16,-3410.2,0,1,R.p(['#ffffff','#ffe0d8','#dcefe0','#fff2cc']));Col.box(x-1.6,-3411.1,x+1.6,-3409.3,0,2.4,{thin:1})}addSign2('שוק תלפיות',440,5,-3411.6,0,9,{bg:'#c8432f'});
  west(scene,b0,R,slab);road(b0,R);const carmel=hill(scene,R);await say?.(.8);gardens(b0,R);
  const m=b0.mesh(M.fac);m.userData.far=2500;scene.add(m);const pm=new THREE.Mesh(mergeGeometries(paveG),M.pave);pm.receiveShadow=true;scene.add(pm);

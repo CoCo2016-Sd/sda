@@ -55,6 +55,6 @@ class Audio_{constructor(){this.st=0;this.want=null;this.i=0}
   if(p=='tense'){if(b==0){pad(.045,520);this.syn(k-12,d*15,.3,'sawtooth',t,160)}if(b==0||b==3)kick(.5);if(b%4==0)this.hit(3000,.02,.06,'bandpass',t,mus,6);if(R<.1)lead(12,.05,'sine',5,2400,1)}}}
 export const audio=new Audio_;
 /* קריינות בעברית, אם יש קול עברי במכשיר */
-const PT={ayira:[1.12,1.02],noa:[1.35,1.08],daniel:[.72,.95],omer:[.92,1.05],romi:[.95,.92],zoe:[1.5,1.15],smadar:[1,.98],sagi:[.55,.88],anchor:[1.08,1.05],emily:[1.08,1],roy:[.8,1.03],barko:[.6,.85],unknown:[.4,.8]};
+const PT={ayira:[1.12,1.02],noa:[1.35,1.08],daniel:[.72,.95],omer:[.92,1.05],romi:[.95,.92],zoe:[1.5,1.15],smadar:[1,.98],sagi:[.55,.88],anchor:[1.08,1.05],emily:[1.08,1],roy:[.8,1.03],barko:[.6,.85],dagan:[.5,.88],mika:[1.25,1.06],uzi:[.7,.9],unknown:[.4,.8]};
 export function say(who,t){if(!G.settings.voice||!window.speechSynthesis)return false;const v=speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang));if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;[u.pitch,u.rate]=PT[who]||[.9,1];u.volume=G.settings.vol;speechSynthesis.speak(u);return true}catch(e){return false}}
 export const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};

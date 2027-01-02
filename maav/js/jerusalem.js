@@ -1,5 +1,5 @@
 /* ירושלים: החומה והעיר העתיקה, שכונות האבן, השוק, הטיילת וכביש 1. נבנית רק כשמגיעים אליה, או כשסרטון ההצצה מתחיל */
-import {THREE,G,S,rng,clamp,lerp,smooth,V,addFloor,colliders as Col} from './core.js';
+import {teddy,pais} from './stadium.js';import {THREE,G,S,rng,clamp,lerp,smooth,V,addFloor,colliders as Col} from './core.js';
 import * as W from './world.js';import {M,KIT,LAMPS,PL,addSign2} from './world.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {Geo,circle} from './build.js';import {Person,loadModel} from './people.js';import {Car} from './cars.js';import {say,hush} from './audio.js';
 const X0=3000,Z0=-9000,STONE=['#ead9b6','#e2cfa8','#f0e2c4','#d9c59c','#e6d4ae'],w=(x,y,z)=>V(X0+x,y,Z0+z);
 const dome=(r,h=.8,n=28)=>{const P=[];for(let i=0;i<=14;i++){const a=i/14*Math.PI/2;P.push(new THREE.Vector2(Math.max(.001,Math.cos(a)*r*(1+.05*Math.sin(a*2))),Math.sin(a)*r*h))}return new THREE.LatheGeometry(P,n)};
@@ -73,8 +73,8 @@ export async function buildJer(say){if(live)return live;if(!set){set=build()}con
  const B=new Geo();B.ox=X0;const zc=KIT.zcF(),xc=KIT.xcF();await say?.(.45);
  /* שדרות ממילא: אי תנועה ירוק עם ברושים ועצים */for(let i=0;i<3;i++){const a=xc[i][1]+7-X0,e=xc[i+1][0]-7-X0;slab(a,285,e,295);for(let x=a+5;x<e-3;x+=8.5){KIT.put('tree',sx(x),.16,sz(286.8),x,1.05);KIT.put('tree',sx(x+4),.16,sz(293.2),x*2,1);Col.circ(sx(x),sz(286.8),.35,0,4);Col.circ(sx(x+4),sz(293.2),.35,0,4);KIT.put('bench',sx(x+2),.16,sz(288),0)}for(let x=a+8;x<e;x+=30)lampJ(sx(x),sz(290),0)}
  for(let i=0;i<3;i++){for(let j=0;j<4;j++){const x0=xc[i][1],x1=xc[i+1][0],z0=zc[j][1],z1=zc[j+1][0],b=new Geo(),q=rng(9000+i*31+j*7);if(j==0){/* מול החומה */slab(x0-X0,24,x1-X0,z1-Z0,.16,i==0?paveG:grassG);if(i==0)mill(b,q);else if(i==2)fillJ(b,q,x0,sz(118),x1,z1,{lo:2,hi:3,front:1,shops:.9,hotel:0});else valley(scene,b,q,slab)}
-   else{slab(x0-X0,z0-Z0,x1-X0,z1-Z0);if(i==0&&j==1)market(scene,b,q,x0,z0,x1,z1);else if(i==2&&j==1)museum(b,q,x0,z0,x1,z1);else if(i==1&&j==3)hotelJ(b,q,x0,z0,x1,z1);else if(i==1&&j==2)police(b,q,x0,z0,x1,z1);else fillJ(b,q,x0,z0,x1,z1,{hi:i==2?5:4})}
-   if(j)KIT.street(q,x0,z0,x1,z1,i,j);const m=b.mesh(M.fac);m.position.y=.16;m.userData.far=1500;scene.add(m)}await say?.(.5+i*.1)}
+   else{slab(x0-X0,z0-Z0,x1-X0,z1-Z0);if(i==0&&j==1)market(scene,b,q,x0,z0,x1,z1);else if(i==1&&j==1)teddy({scene,x0,z0,x1,z1});else if(i==0&&j==3)pais({scene,x0,z0,x1,z1});else if(i==2&&j==1)museum(b,q,x0,z0,x1,z1);else if(i==1&&j==3)hotelJ(b,q,x0,z0,x1,z1);else if(i==1&&j==2)police(b,q,x0,z0,x1,z1);else fillJ(b,q,x0,z0,x1,z1,{hi:i==2?5:4})}
+   if(j)KIT.street(q,x0,z0,x1,z1,i,j);if(!b.i.length)continue;const m=b.mesh(M.fac);m.position.y=.16;m.userData.far=1500;scene.add(m)}await say?.(.5+i*.1)}
  edges(B,r);road(B,r);roofs(B);
  {const m=B.mesh(M.fac);scene.add(m);const pm=new THREE.Mesh(mergeGeometries(paveG),M.pave);pm.receiveShadow=true;scene.add(pm);const gm=new THREE.Mesh(mergeGeometries(grassG),M.grass);gm.receiveShadow=true;scene.add(gm)}
  for(const[x,z]of set.TREES)Col.circ(sx(x),sz(z),.3,0,4,{thin:1});for(let x=-210;x<211;x+=28){Col.circ(sx(x),sz(25),.16,0,7,{thin:1});LAMPS.push([sx(x),sz(23.4)])}

@@ -17,5 +17,5 @@ c=sqrt(c);float m=dot(c,vec3(.25,.62,.13));c=max(mix(vec3(m),c,t),0.);c*=mix(a,b
 `+s.slice(i,a)+'color *= fract( toneMappingExposure ) * 2. / 0.6;'+s.slice(a+35,b)+'return grade( saturate( color ), floor( toneMappingExposure ) );'+s.slice(b+e.length)}
 const WARM={pent:1,gala:1},COLD={police:1,bank:1,hbank:1,tunnel:1,ware:1,hware:1,studio:1},q=(v,n)=>Math.round(clamp(v)*n);
 export const look={base:1.02};
-export function gradeTick(ren){const z=G.zone,h=((G.hour%24)+24)%24,d=smooth(15.4,17.6,h)*(1-smooth(19,20.3,h))+smooth(5,6,h)*(1-smooth(6.8,8.6,h)),l=!z?0:z.club?3:WARM[z.id]||z.shop?1:COLD[z.id]?2:0,y=W.AR.id=='jer'?2:W.AR.id=='hai'?1:0,out=!z?.dark;
+export function gradeTick(ren){const z=G.zone,h=((G.hour%24)+24)%24,d=smooth(15.4,17.6,h)*(1-smooth(19,20.3,h))+smooth(5,6,h)*(1-smooth(6.8,8.6,h)),l=!z?0:z.club?3:WARM[z.id]||z.shop?1:COLD[z.id]?2:0,y=W.AR.id=='jer'||W.AR.id=='eil'?2:W.AR.id=='hai'?1:0,out=!z?.dark;
  ren.toneMappingExposure=look.base/2+q(out?G.night||0:0,15)+16*q(out?d:0,15)+256*q(out?W.U.rain.value:0,7)+2048*l+8192*y}

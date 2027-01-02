@@ -23,7 +23,7 @@ const BL=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);BL.needsUpdate=t
 function make(){R=new Reflector(new THREE.PlaneGeometry(1,1),{textureWidth:64,textureHeight:64,clipBias:.0005,multisample:0});R.rotation.x=-Math.PI/2;const t=R.getRenderTarget();t.texture.generateMipmaps=true;t.texture.minFilter=THREE.LinearMipmapLinearFilter}
 function pick(high){const c=G.cam.position;let b=null;for(const f of floors)if(c.x>f.x0-3&&c.x<f.x1+3&&c.z>f.z0-3&&c.z<f.z1+3&&c.y>f.y+.1&&c.y<f.y+9&&(!b||f.y>b.y))b=f;if(b)return[b.y,1];
  if(G.zone?.dark||G.zone&&!G.zone.pent&&c.y<-5)return null;const w=W.U.wet.value;if(w>.05&&c.y>.3&&c.y<40)return[0,smooth(.05,.3,w)];
- if(high&&W.AR.id!='jer'&&c.y>-.5&&c.y<30&&c.x<W.shore(c.z)+40)return[-.9,1];return null}
+ if(high&&W.AR.id=='eil')return !G.wet?.deep&&c.y>-.5&&c.y<30&&c.z>8970?[-.5,1]:null;if(high&&W.AR.id!='jer'&&c.y>-.5&&c.y<30&&c.x<W.shore(c.z)+40)return[-.9,1];return null}
 const sz=new THREE.Vector2;
 export function reflect(ren,scene,cam,high){U.rT.value=G.t;U.rRain.value=W.U.rain.value;if(!HQ.value||G.capt){U.rOn.value=0;return}const p=pick(high);if(!p){U.rOn.value=0;return}if(!R)make();
  /* בטלפון מציירים השתקפות כל תמונה שנייה: היא מוצמדת לעולם, אז לא רואים קפיצה */n++;if(!high&&n%2&&U.rOn.value&&U.rY.value==p[0]){U.rOn.value=p[1];return}
