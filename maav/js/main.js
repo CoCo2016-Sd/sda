@@ -163,7 +163,7 @@ const bye=()=>{keep();cloud.push(1)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});addEventListener('pagehide',bye);
 G.cloud=cloud;
 G.menuGo=async(m,c)=>{if(m=='resume')return resume();
- /* הטריילר מהתפריט הראשי: בלי לגעת במשחק השמור */if(m=='s4'){if(G.mode!='menu'||G.filmOn)return;G.filmOn=1;G.ui.hideMenu();try{await(await import('./eilat.js')).teaser()}catch(e){console.error(e);G.ui.toast('הטריילר לא נטען. בדקו את החיבור ונסו שוב')}G.filmOn=0;menuMode();return G.ui.fade(0,.6)}
+ /* הטריילר מהתפריט הראשי: בלי לגעת במשחק השמור */if(m=='s4'||m=='s5'){if(G.mode!='menu'||G.filmOn)return;G.filmOn=1;G.ui.hideMenu();try{await(await(m=='s5'?import('./petah.js'):import('./eilat.js'))).teaser()}catch(e){console.error(e);G.ui.toast('הטריילר לא נטען. בדקו את החיבור ונסו שוב')}G.filmOn=0;menuMode();return G.ui.fade(0,.6)}
  if(m=='quit'){G.saveNow();G.wet?.stop();G.mis.on=false;G.mis.id=(G.mis.id||0)+1;G.mis.clean();G.mis.side=null;G.mis.waiting=false;G.mis.free=false;G.mis.ev=null;G.police.wipe();if(G.veh)G.leave(true);G.lock=false;return menuMode()}
  G.wet?.stop();const wasPlay=G.mode=='play';if(wasPlay){G.mis.on=false;G.mis.id=(G.mis.id||0)+1;G.mis.clean();G.mis.side=null;G.mis.ev=null;G.police.wipe();if(G.veh)G.leave(true);G.lock=false}
  if(m=='new'||m=='new!'){setS(fresh());await begin();S.outfit='white';S.pub='casual';G.mis.waiting=false;return G.mis.start(0)}
