@@ -22,6 +22,7 @@ const pause=()=>{if(G.mode!='play'||G.cut)return;G.paused=true;G.ui.menu()},resu
 G.unlock=()=>{if(document.pointerLockElement)document.exitPointerLock();I.fire=I.fh=I.ads=0};
 const cv=$('#c');cv.addEventListener('contextmenu',e=>e.preventDefault());let drag=null;
 cv.addEventListener('pointerdown',e=>{audio.start();if(G.cut){G.cine.fast=true;return}if(G.mode!='play'||G.paused||G.lock)return;if(e.pointerType=='touch'){if(drag==null){drag=e.pointerId;cv.setPointerCapture(e.pointerId);lx=e.clientX;ly=e.clientY}return}if(document.pointerLockElement){if(e.button==0)press.Fire=I.fh=1;if(e.button==2)I.ads=1;return}drag=e.pointerId;lx=e.clientX;ly=e.clientY;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.nolock=1})}catch(x){G.nolock=1}if(G.nolock&&e.button==0)press.Fire=I.fh=1;if(e.button==2)I.ads=1});addEventListener('pointerup',e=>{if(e.button==0)I.fh=0;if(e.button==2)I.ads=0});
+/* גובה המבט, לשחייה */G.pitch=()=>pitch;
 G.kick=v=>{pitch=clamp(pitch-v*.0022,-.75,1.15);G.camYaw+=rand(-1,1)*v*.0009};
 const look=(dx,dy)=>{if(guns.open)return guns.mv(dx,dy);const s=.0026*G.settings.sens*Math.min(1,cam.fov/60);G.camYaw-=dx*s;pitch=clamp(pitch+dy*s,-.75,1.15);lastLook=G.t};
 addEventListener('pointermove',e=>{if(document.pointerLockElement)return look(e.movementX,e.movementY);if(drag!==e.pointerId)return;const k=e.pointerType=='touch'?2.1:1.2;look((e.clientX-lx)*k,(e.clientY-ly)*k);lx=e.clientX;ly=e.clientY});addEventListener('pointerup',e=>{if(e.pointerId===drag)drag=null});addEventListener('pointercancel',e=>{if(e.pointerId===drag)drag=null});
